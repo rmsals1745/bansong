@@ -1,0 +1,52 @@
+# 앱스토어에 없는 서비스는 그 서비스가 쓰는 아이콘 주소를 적는다
+# id | 이름 | 재는 주소(실제 도착지) | 링크에 나오는 주소들 | 갈래 | 대신 맡을 수 있는 갈래 | GenRank 이름들 | 앱스토어 검색어
+gphotos|구글 포토|photos.google.com|photos.google.com,photos.app.goo.gl|사진||구글 포토,Google Photos|Google Photos
+instagram|인스타그램|www.instagram.com|instagram.com,instagr.am|사진||인스타그램,인스타그램 DM,Instagram|Instagram
+icloud|아이클라우드|www.icloud.com|icloud.com|사진|사진,파일|Apple iCloud,iCloud+,iCloud,아이클라우드|https://www.icloud.com/system/icloud.com/current/favicons/default-favicon-light-180x180.png
+gdrive|구글 드라이브|drive.google.com|drive.google.com|파일||Google Drive,구글 드라이브|Google Drive
+onedrive|원드라이브|onedrive.live.com|onedrive.live.com,1drv.ms|파일||OneDrive,원드라이브|Microsoft OneDrive
+dropbox|드롭박스|www.dropbox.com|dropbox.com,db.tt|파일||드롭박스,Dropbox,Dropbox Transfer|Dropbox
+mybox|네이버 마이박스|mybox.naver.com|mybox.naver.com|파일|사진,파일,영상|네이버 MYBOX,네이버 마이박스|네이버 MYBOX
+sharepoint|셰어포인트|www.sharepoint.com|sharepoint.com|파일||SharePoint|Microsoft SharePoint
+wetransfer|위트랜스퍼|wetransfer.com|wetransfer.com,we.tl|큰 파일|큰 파일,파일,영상|위트랜스퍼,WeTransfer|WeTransfer
+sendanywhere|센드애니웨어|send-anywhere.com|send-anywhere.com,sendanywhe.re|큰 파일|큰 파일|Send Anywhere,센드애니웨어|Send Anywhere
+swisstransfer|스위스트랜스퍼|www.swisstransfer.com|swisstransfer.com|큰 파일|큰 파일,파일,사진,영상|스위스트랜스퍼,SwissTransfer|SwissTransfer
+youtube|유튜브|www.youtube.com|youtube.com,youtu.be|영상||유튜브,YouTube|YouTube
+tiktok|틱톡|www.tiktok.com|tiktok.com|영상||틱톡,TikTok|TikTok
+gmeet|구글 미트|meet.google.com|meet.google.com|회의||Google Meet,구글 미트,미트(Meet)|Google Meet
+zoom|줌|zoom.us|zoom.us|회의|회의|Zoom,Zoom Workplace,줌|Zoom Workplace
+teams|팀즈|teams.microsoft.com|teams.microsoft.com,teams.live.com|회의|회의|Microsoft Teams,마이크로소프트 팀즈|Microsoft Teams
+webex|웹엑스|www.webex.com|webex.com|회의||Cisco Webex,Webex|Webex Meetings
+tencentmeet|텐센트 미팅|meeting.tencent.com|meeting.tencent.com|회의||텐센트 미팅,Tencent Meeting,VooV Meeting|VooV Meeting
+gdocs|구글 문서|docs.google.com|docs.google.com|문서||Google Docs,Google Sheets,Google Slides,구글 문서|Google Docs
+notion|노션|www.notion.so|notion.so,notion.site,notion.com|문서|문서|Notion,노션|Notion
+gforms|구글 폼|docs.google.com|forms.gle,docs.google.com/forms|설문||구글 폼,Google Forms|https://ssl.gstatic.com/docs/forms/device_home/android_192.png
+nform|네이버 폼|form.naver.com|form.naver.com|설문|설문|네이버 폼|https://survey.pstatic.net/nform/icon/apple-152.png
+gcal|구글 캘린더|calendar.google.com|calendar.google.com,calendar.app.google|일정||구글 캘린더,Google Calendar|Google Calendar
+timetree|타임트리|timetreeapp.com|timetreeapp.com|일정|일정|TimeTree,타임트리|TimeTree
+ncal|네이버 캘린더|calendar.naver.com|calendar.naver.com|일정|일정|네이버 캘린더|네이버 캘린더
+kakaoopen|카카오톡 오픈채팅|open.kakao.com|open.kakao.com|연락||카카오톡,KakaoTalk|카카오톡
+whatsapp|왓츠앱|wa.me|wa.me,whatsapp.com|연락||WhatsApp Messenger,WhatsApp,왓츠앱|WhatsApp Messenger
+telegram|텔레그램|t.me|t.me,telegram.me|연락||Telegram,텔레그램|Telegram Messenger
+line|라인|line.me|line.me,lin.ee|연락|연락|라인,LINE|LINE
+discord|디스코드|discord.gg|discord.gg,discord.com|연락||Discord,디스코드|Discord
+wechat|위챗|weixin.qq.com|weixin.qq.com,wechat.com|연락|연락|위챗 (WeChat),위챗,WeChat|WeChat
+facebook|페이스북|www.facebook.com|facebook.com,fb.me,fb.watch|글||페이스북,Facebook|Facebook
+x|엑스(트위터)|x.com|x.com,twitter.com|글||X,트위터|X
+nblog|네이버 블로그|blog.naver.com|blog.naver.com|글||네이버 블로그|네이버 블로그
+ncafe|네이버 카페|cafe.naver.com|cafe.naver.com|글||네이버 카페|네이버 카페
+tistory|티스토리|www.tistory.com|tistory.com|글||티스토리|티스토리
+gmap|구글 지도|maps.google.com|maps.app.goo.gl,maps.google.com,google.com/maps,goo.gl/maps|지도||구글 지도,구글맵,Google Maps|Google Maps
+nmap|네이버 지도|map.naver.com|map.naver.com|지도|지도|네이버 지도|네이버 지도
+amap|고덕지도|www.amap.com|amap.com|지도|지도|Amap,Gaode Map,고덕지도,고덕 지도|高德地图
+slack|슬랙|slack.com|slack.com|함께 일하기||Slack,슬랙|Slack
+trello|트렐로|trello.com|trello.com|함께 일하기||Trello,트렐로|Trello
+miro|미로|miro.com|miro.com|함께 일하기||Miro,미로|Miro
+figma|피그마|www.figma.com|figma.com|함께 일하기||FigJam,Figma,피그마|Figma
+github|깃허브|github.com|github.com|코드||GitHub,깃허브|GitHub
+gitlab|깃랩|gitlab.com|gitlab.com|코드|코드|GitLab|https://gitlab.com/images/ico/favicon-192x192.png
+bitbucket|비트버킷|bitbucket.org|bitbucket.org|코드|코드|Bitbucket|https://bitbucket.org/favicon.ico
+docusign|도큐사인|www.docusign.net|docusign.net,docusign.com|서명|서명|DocuSign,도큐사인|Docusign
+adobesign|어도비 사인|acrobat.adobe.com|acrobat.adobe.com,adobesign.com|서명|서명|Adobe Acrobat Sign|https://acrobat.adobe.com/apple-touch-icon.png
+modusign|모두싸인|app.modusign.co.kr|modusign.co.kr|서명|서명|모두싸인|https://cdn.prod.website-files.com/6645c88f42b0e6053a08a33b/6a85456bbfc6847bba2f57c5_256.png
+smartstore|스마트스토어|smartstore.naver.com|smartstore.naver.com|물건||스마트스토어|스마트스토어

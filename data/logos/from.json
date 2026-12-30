@@ -1,0 +1,232 @@
+{
+ "gphotos": [
+  "구글 포토",
+  "Google 포토",
+  "Google LLC"
+ ],
+ "instagram": [
+  "인스타그램",
+  "Instagram",
+  "Instagram, Inc."
+ ],
+ "gdrive": [
+  "구글 드라이브",
+  "Google 드라이브 – 안전한 온라인 파일 저장공간",
+  "Google LLC"
+ ],
+ "onedrive": [
+  "원드라이브",
+  "Microsoft OneDrive",
+  "Microsoft Corporation"
+ ],
+ "dropbox": [
+  "드롭박스",
+  "Dropbox: 클라우드 드라이브 및 파일 저장공간",
+  "Dropbox, Inc."
+ ],
+ "mybox": [
+  "네이버 마이박스",
+  "네이버 MYBOX - NAVER MYBOX",
+  "NAVER Corp."
+ ],
+ "sharepoint": [
+  "셰어포인트",
+  "Microsoft SharePoint",
+  "Microsoft Corporation"
+ ],
+ "wetransfer": [
+  "위트랜스퍼",
+  "WeTransfer: 파일 전송",
+  "Wetransfer B.V."
+ ],
+ "sendanywhere": [
+  "센드애니웨어",
+  "센드애니웨어(Send Anywhere)",
+  "Rakuten Symphony Korea, Inc."
+ ],
+ "swisstransfer": [
+  "스위스트랜스퍼",
+  "Infomaniak SwissTransfer",
+  "Infomaniak Network SA"
+ ],
+ "youtube": [
+  "유튜브",
+  "YouTube",
+  "Google LLC"
+ ],
+ "tiktok": [
+  "틱톡",
+  "TikTok 틱톡",
+  "TIKTOK PTE. LTD."
+ ],
+ "gmeet": [
+  "구글 미트",
+  "Google Meet",
+  "Google LLC"
+ ],
+ "zoom": [
+  "줌",
+  "Zoom Workplace",
+  "Zoom Communications, Inc."
+ ],
+ "teams": [
+  "팀즈",
+  "Microsoft Teams",
+  "Microsoft Corporation"
+ ],
+ "webex": [
+  "웹엑스",
+  "Webex",
+  "Cisco"
+ ],
+ "tencentmeet": [
+  "텐센트 미팅",
+  "VooV Meeting",
+  "Tencent Mobility Limited"
+ ],
+ "gdocs": [
+  "구글 문서",
+  "Google Docs",
+  "Google LLC"
+ ],
+ "notion": [
+  "노션",
+  "Notion: 메모, 작업, AI",
+  "Notion Labs, Incorporated"
+ ],
+ "gcal": [
+  "구글 캘린더",
+  "Google 캘린더: 일정을 정리하세요",
+  "Google LLC"
+ ],
+ "timetree": [
+  "타임트리",
+  "TimeTree 캘린더 공유 앱",
+  "TimeTree, Inc."
+ ],
+ "ncal": [
+  "네이버 캘린더",
+  "네이버 캘린더 - Naver Calendar",
+  "NAVER Corp."
+ ],
+ "kakaoopen": [
+  "카카오톡 오픈채팅",
+  "카카오톡 KakaoTalk",
+  "Kakao Corp."
+ ],
+ "whatsapp": [
+  "왓츠앱",
+  "WhatsApp",
+  "WhatsApp Inc."
+ ],
+ "telegram": [
+  "텔레그램",
+  "Telegram Messenger",
+  "Telegram FZ-LLC"
+ ],
+ "line": [
+  "라인",
+  "라인 LINE",
+  "LY Corporation"
+ ],
+ "discord": [
+  "디스코드",
+  "Discord - 대화, 플레이, 어울리기",
+  "Discord Inc."
+ ],
+ "wechat": [
+  "위챗",
+  "WeChat",
+  "Tencent Technology (Shenzhen) Company Limited"
+ ],
+ "facebook": [
+  "페이스북",
+  "Facebook",
+  "Meta Platforms, Inc."
+ ],
+ "x": [
+  "엑스(트위터)",
+  "X",
+  "X Corp."
+ ],
+ "nblog": [
+  "네이버 블로그",
+  "네이버 블로그 - Naver Blog",
+  "NAVER Corp."
+ ],
+ "ncafe": [
+  "네이버 카페",
+  "네이버 카페 – Naver Cafe",
+  "NAVER Corp."
+ ],
+ "tistory": [
+  "티스토리",
+  "티스토리 - Tistory",
+  "Daum Corp."
+ ],
+ "gmap": [
+  "구글 지도",
+  "Google Maps",
+  "Google LLC"
+ ],
+ "nmap": [
+  "네이버 지도",
+  "네이버지도 - 장소의 발견과 예약, 내비게이션",
+  "NAVER Corp."
+ ],
+ "amap": [
+  "고덕지도",
+  "AMap Global",
+  "AutoNavi Information Technology Co. Ltd."
+ ],
+ "slack": [
+  "슬랙",
+  "Slack",
+  "SLACK TECHNOLOGIES L.L.C."
+ ],
+ "trello": [
+  "트렐로",
+  "Trello: Daily Task Tracker",
+  "Trello, Inc."
+ ],
+ "miro": [
+  "미로",
+  "비주얼 워크스페이스 Miro",
+  "Realtimeboard Inc."
+ ],
+ "figma": [
+  "피그마",
+  "Figma",
+  "Figma, Inc."
+ ],
+ "github": [
+  "깃허브",
+  "GitHub",
+  "GitHub"
+ ],
+ "docusign": [
+  "도큐사인",
+  "Docusign - 문서 업로드 및 서명",
+  "Docusign"
+ ],
+ "modusign": [
+  "모두싸인",
+  "https://cdn.prod.website-files.com/6645c88f42b0e6053a08a33b/6a85456bbfc6847bba2f57c5_256.png",
+  ""
+ ],
+ "smartstore": [
+  "스마트스토어",
+  "네이버 스마트스토어센터",
+  "NAVER Corp."
+ ],
+ "bitbucket": [
+  "비트버킷",
+  "https://bitbucket.org/favicon.ico",
+  ""
+ ],
+ "adobesign": [
+  "어도비 사인",
+  "https://acrobat.adobe.com/apple-touch-icon.png",
+  ""
+ ]
+}

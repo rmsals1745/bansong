@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+dist/
+shots/
+.wrangler/
+data/walk.json

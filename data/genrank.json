@@ -1,0 +1,1268 @@
+{
+ "how": "api",
+ "week": "2026-12-27",
+ "rule": "2:중국[^.\\n]{0,60}(?:차단|막혀|막힌|막힐|막히|안 열|열리지|접속이|접속할 수|제한|안 되|사용할 수 없|쓸 수 없|사용이 어렵|쓰기 어렵)|(?:차단|막혀|막힌|막힐|막히|안 열|열리지|접속이|접속할 수|제한|안 되|사용할 수 없|쓸 수 없|사용이 어렵|쓰기 어렵)[^.\\n]{0,60}중국",
+ "questions": {
+  "productivity-storage-best-general": {
+   "text": "휴대폰 사진 백업하기 좋은 클라우드 추천해 줘",
+   "url": "https://www.genrank.com/ko-kr/q/productivity-storage-best-general",
+   "group": "사진",
+   "answers": [
+    {
+     "by": "Claude Haiku 5.5",
+     "ids": [
+      "gphotos",
+      "icloud",
+      "onedrive",
+      "mybox"
+     ],
+     "other": [
+      "구글원",
+      "마이크로소프트 365"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Gemini 3.5 Flash-Lite",
+     "ids": [
+      "gphotos",
+      "icloud",
+      "onedrive",
+      "mybox"
+     ],
+     "other": [
+      "마이크로소프트 365"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "GPT-6 Luna",
+     "ids": [
+      "gphotos",
+      "icloud",
+      "onedrive",
+      "mybox"
+     ],
+     "other": [],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Google AI Overviews",
+     "ids": [
+      "gphotos",
+      "icloud",
+      "onedrive",
+      "mybox"
+     ],
+     "other": [],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Naver AI Tab",
+     "ids": [
+      "gphotos",
+      "icloud",
+      "mybox"
+     ],
+     "other": [],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Naver AI Briefing",
+     "ids": [
+      "gphotos",
+      "icloud",
+      "onedrive",
+      "mybox"
+     ],
+     "other": [
+      "구글원"
+     ],
+     "china": false,
+     "warn": false
+    }
+   ]
+  },
+  "cloud-storage-file-sharing-services-ko": {
+   "text": "가장 좋은 클라우드 스토리지 서비스는?",
+   "url": "https://www.genrank.com/ko-kr/q/cloud-storage-file-sharing-services-ko",
+   "group": "파일",
+   "answers": [
+    {
+     "by": "Claude Haiku 5.5",
+     "ids": [
+      "icloud",
+      "gdrive",
+      "onedrive",
+      "dropbox"
+     ],
+     "other": [
+      "Proton Drive",
+      "Sync.com",
+      "pCloud",
+      "IDrive"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Gemini 3.5 Flash-Lite",
+     "ids": [
+      "icloud",
+      "gdrive",
+      "onedrive"
+     ],
+     "other": [
+      "pCloud",
+      "Proton Drive",
+      "MEGA",
+      "Sync.com"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "GPT-6 Luna",
+     "ids": [
+      "icloud",
+      "gdrive",
+      "onedrive",
+      "mybox"
+     ],
+     "other": [],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Google AI Overviews",
+     "ids": [
+      "icloud",
+      "gdrive",
+      "onedrive",
+      "dropbox",
+      "mybox"
+     ],
+     "other": [
+      "TeraBox"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Naver AI Tab",
+     "ids": [
+      "gdrive",
+      "onedrive",
+      "dropbox",
+      "mybox"
+     ],
+     "other": [],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Naver AI Briefing",
+     "ids": [
+      "gdrive",
+      "onedrive",
+      "dropbox",
+      "mybox"
+     ],
+     "other": [
+      "Sync.com",
+      "Cloudike"
+     ],
+     "china": false,
+     "warn": false
+    }
+   ]
+  },
+  "productivity-storage-best-general-2": {
+   "text": "대용량 파일 보낼 때 쓰기 좋은 서비스 뭐가 있어?",
+   "url": "https://www.genrank.com/ko-kr/q/productivity-storage-best-general-2",
+   "group": "큰 파일",
+   "answers": [
+    {
+     "by": "Claude Haiku 5.5",
+     "ids": [
+      "gdrive",
+      "onedrive",
+      "dropbox",
+      "sendanywhere",
+      "swisstransfer"
+     ],
+     "other": [
+      "Smash",
+      "LocalSend",
+      "TransferNow",
+      "Filemail",
+      "MASV"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Gemini 3.5 Flash-Lite",
+     "ids": [
+      "gdrive",
+      "onedrive",
+      "dropbox",
+      "sendanywhere",
+      "swisstransfer"
+     ],
+     "other": [
+      "storage.to",
+      "토피쉐어",
+      "Wormhole"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "GPT-6 Luna",
+     "ids": [
+      "gdrive",
+      "onedrive",
+      "dropbox",
+      "sendanywhere"
+     ],
+     "other": [],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Google AI Overviews",
+     "ids": [
+      "onedrive",
+      "wetransfer",
+      "sendanywhere"
+     ],
+     "other": [
+      "파일키위 (file.kiwi)",
+      "MEGA Transfer.it",
+      "Quick Share",
+      "Samsung Cloud"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Naver AI Tab",
+     "ids": [
+      "wetransfer",
+      "sendanywhere",
+      "swisstransfer"
+     ],
+     "other": [],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Naver AI Briefing",
+     "ids": [
+      "gdrive",
+      "onedrive",
+      "wetransfer",
+      "sendanywhere",
+      "swisstransfer"
+     ],
+     "other": [
+      "TransferNow",
+      "페어드롭"
+     ],
+     "china": false,
+     "warn": false
+    }
+   ]
+  },
+  "video-conferencing-tools-ko": {
+   "text": "가장 좋은 화상 회의 도구는?",
+   "url": "https://www.genrank.com/ko-kr/q/video-conferencing-tools-ko",
+   "group": "회의",
+   "answers": [
+    {
+     "by": "Claude Haiku 5.5",
+     "ids": [
+      "gmeet",
+      "zoom",
+      "teams",
+      "webex"
+     ],
+     "other": [
+      "Zoho Meeting",
+      "Jitsi Meet",
+      "RingCentral 서비스",
+      "Dialpad"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Gemini 3.5 Flash-Lite",
+     "ids": [
+      "gmeet",
+      "zoom",
+      "teams",
+      "webex"
+     ],
+     "other": [
+      "네이버 웨일온"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "GPT-6 Luna",
+     "ids": [
+      "gmeet",
+      "zoom",
+      "teams",
+      "webex"
+     ],
+     "other": [],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Google AI Overviews",
+     "ids": [
+      "gmeet",
+      "zoom",
+      "teams"
+     ],
+     "other": [],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Naver AI Tab",
+     "ids": [
+      "gmeet",
+      "zoom",
+      "teams"
+     ],
+     "other": [],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Naver AI Briefing",
+     "ids": [
+      "gmeet",
+      "zoom",
+      "teams",
+      "webex"
+     ],
+     "other": [
+      "Jitsi Meet"
+     ],
+     "china": false,
+     "warn": false
+    }
+   ]
+  },
+  "social-video-best-general": {
+   "text": "온라인 수업할 때 쓰기 좋은 화상회의 프로그램은?",
+   "url": "https://www.genrank.com/ko-kr/q/social-video-best-general",
+   "group": "",
+   "answers": [
+    {
+     "by": "Claude Haiku 5.5",
+     "ids": [
+      "gmeet",
+      "zoom",
+      "teams"
+     ],
+     "other": [
+      "Jitsi Meet",
+      "BigBlueButton"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Gemini 3.5 Flash-Lite",
+     "ids": [
+      "gmeet",
+      "zoom",
+      "teams"
+     ],
+     "other": [
+      "클래스 (Class)",
+      "Engageli",
+      "Flat.social",
+      "LearnCube"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "GPT-6 Luna",
+     "ids": [
+      "gmeet",
+      "zoom"
+     ],
+     "other": [
+      "네이버 웨일온",
+      "웨일 클래스"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Google AI Overviews",
+     "ids": [
+      "gmeet",
+      "zoom",
+      "teams"
+     ],
+     "other": [
+      "네이버 웨일온",
+      "LearnCube",
+      "Flat.social"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Naver AI Tab",
+     "ids": [
+      "gmeet",
+      "zoom",
+      "teams"
+     ],
+     "other": [
+      "네이버 웨일온"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Naver AI Briefing",
+     "ids": [
+      "gmeet",
+      "zoom",
+      "teams"
+     ],
+     "other": [
+      "Kahoot!",
+      "클래스인",
+      "Moa Live",
+      "SplitCam"
+     ],
+     "china": false,
+     "warn": false
+    }
+   ]
+  },
+  "office-suites-team-collaboration-ko": {
+   "text": "팀 협업에 가장 좋은 오피스 도구는?",
+   "url": "https://www.genrank.com/ko-kr/q/office-suites-team-collaboration-ko",
+   "group": "문서",
+   "answers": [
+    {
+     "by": "Claude Haiku 5.5",
+     "ids": [
+      "zoom",
+      "teams",
+      "notion",
+      "slack",
+      "miro"
+     ],
+     "other": [
+      "마이크로소프트 365",
+      "Google Workspace",
+      "Asana",
+      "Monday.com",
+      "ClickUp",
+      "Chat"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Gemini 3.5 Flash-Lite",
+     "ids": [
+      "gdrive",
+      "onedrive",
+      "gmeet",
+      "teams",
+      "gdocs",
+      "notion",
+      "slack",
+      "trello"
+     ],
+     "other": [
+      "Google Workspace",
+      "Gmail",
+      "Google Gemini",
+      "마이크로소프트 365",
+      "Word",
+      "Microsoft Excel",
+      "PowerPoint",
+      "Confluence"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "GPT-6 Luna",
+     "ids": [
+      "gdrive",
+      "onedrive",
+      "sharepoint",
+      "gmeet",
+      "teams",
+      "gdocs",
+      "notion",
+      "gcal",
+      "slack"
+     ],
+     "other": [
+      "Google Workspace",
+      "Gmail",
+      "마이크로소프트 365"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Google AI Overviews",
+     "ids": [
+      "gdrive",
+      "gmeet",
+      "teams",
+      "notion",
+      "slack",
+      "github"
+     ],
+     "other": [
+      "Google Workspace",
+      "마이크로소프트 365",
+      "Gmail",
+      "Jira"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Naver AI Tab",
+     "ids": [
+      "teams",
+      "notion",
+      "slack",
+      "github"
+     ],
+     "other": [
+      "Google Workspace",
+      "마이크로소프트 365",
+      "Microsoft Excel",
+      "PowerPoint",
+      "Daouoffice",
+      "잔디",
+      "Jira"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Naver AI Briefing",
+     "ids": [
+      "teams",
+      "notion",
+      "slack"
+     ],
+     "other": [
+      "잔디",
+      "카카오워크",
+      "네이버웍스"
+     ],
+     "china": false,
+     "warn": false
+    }
+   ]
+  },
+  "productivity-todo-best-general-2": {
+   "text": "가족이나 연인이랑 같이 쓰는 공유 캘린더 앱 뭐가 좋아?",
+   "url": "https://www.genrank.com/ko-kr/q/productivity-todo-best-general-2",
+   "group": "일정",
+   "answers": [
+    {
+     "by": "Claude Haiku 5.5",
+     "ids": [
+      "gcal",
+      "timetree",
+      "ncal"
+     ],
+     "other": [
+      "Cupla",
+      "Samsung Calendar",
+      "Apple Calendar",
+      "Cozi"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Gemini 3.5 Flash-Lite",
+     "ids": [
+      "gcal",
+      "timetree",
+      "ncal"
+     ],
+     "other": [
+      "비트윈",
+      "OurDay"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "GPT-6 Luna",
+     "ids": [
+      "gcal",
+      "timetree"
+     ],
+     "other": [
+      "Apple Calendar",
+      "Cozi"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Google AI Overviews",
+     "ids": [
+      "gcal",
+      "timetree",
+      "ncal"
+     ],
+     "other": [
+      "ienon",
+      "비트윈",
+      "OurDay"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Naver AI Tab",
+     "ids": [
+      "timetree",
+      "ncal"
+     ],
+     "other": [
+      "WE:IN"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Naver AI Briefing",
+     "ids": [
+      "gcal",
+      "timetree",
+      "ncal"
+     ],
+     "other": [
+      "WE:IN",
+      "두리 (커플 캘린더 앱)"
+     ],
+     "china": false,
+     "warn": false
+    }
+   ]
+  },
+  "social-messaging-best-general": {
+   "text": "외국 친구랑 연락할 때 많이 쓰는 메신저는?",
+   "url": "https://www.genrank.com/ko-kr/q/social-messaging-best-general",
+   "group": "연락",
+   "answers": [
+    {
+     "by": "Claude Haiku 5.5",
+     "ids": [
+      "instagram",
+      "whatsapp",
+      "telegram",
+      "line",
+      "discord",
+      "wechat"
+     ],
+     "other": [
+      "Messenger"
+     ],
+     "china": true,
+     "warn": false
+    },
+    {
+     "by": "Gemini 3.5 Flash-Lite",
+     "ids": [
+      "instagram",
+      "whatsapp",
+      "telegram",
+      "line",
+      "discord",
+      "wechat"
+     ],
+     "other": [
+      "Messenger"
+     ],
+     "china": true,
+     "warn": true
+    },
+    {
+     "by": "GPT-6 Luna",
+     "ids": [
+      "instagram",
+      "whatsapp",
+      "line",
+      "wechat"
+     ],
+     "other": [],
+     "china": true,
+     "warn": false
+    },
+    {
+     "by": "Google AI Overviews",
+     "ids": [
+      "instagram",
+      "whatsapp",
+      "line",
+      "discord",
+      "wechat"
+     ],
+     "other": [
+      "Messenger",
+      "iMessage"
+     ],
+     "china": true,
+     "warn": false
+    },
+    {
+     "by": "Naver AI Tab",
+     "ids": [
+      "whatsapp",
+      "line",
+      "wechat"
+     ],
+     "other": [
+      "Zalo",
+      "Messenger",
+      "iMessage"
+     ],
+     "china": true,
+     "warn": false
+    },
+    {
+     "by": "Naver AI Briefing",
+     "ids": [
+      "instagram",
+      "kakaoopen",
+      "whatsapp",
+      "telegram",
+      "line",
+      "wechat"
+     ],
+     "other": [
+      "iMessage",
+      "Messenger"
+     ],
+     "china": true,
+     "warn": false
+    }
+   ]
+  },
+  "lifestyle-navigation-best-general-3": {
+   "text": "해외여행 가서 쓰기 좋은 지도 앱은?",
+   "url": "https://www.genrank.com/ko-kr/q/lifestyle-navigation-best-general-3",
+   "group": "지도",
+   "answers": [
+    {
+     "by": "Claude Haiku 5.5",
+     "ids": [
+      "gmap",
+      "nmap",
+      "amap"
+     ],
+     "other": [
+      "Japan Travel",
+      "Citymapper",
+      "Maps.me",
+      "Moovit",
+      "우버",
+      "GO (일본 택시 앱)",
+      "DiDi (차량 호출 앱)",
+      "Grab"
+     ],
+     "china": true,
+     "warn": true
+    },
+    {
+     "by": "Gemini 3.5 Flash-Lite",
+     "ids": [
+      "gmap",
+      "amap"
+     ],
+     "other": [
+      "야후! 맵",
+      "Japan Travel by NAVITIME",
+      "Baidu Maps",
+      "Apple 지도",
+      "Maps.me",
+      "OsmAnd",
+      "Moovit",
+      "Citymapper"
+     ],
+     "china": true,
+     "warn": true
+    },
+    {
+     "by": "GPT-6 Luna",
+     "ids": [
+      "gmap"
+     ],
+     "other": [
+      "HERE WeGo",
+      "Organic Maps",
+      "Apple 지도"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Google AI Overviews",
+     "ids": [
+      "gmap"
+     ],
+     "other": [
+      "Organic Maps",
+      "Maps.me",
+      "Citymapper"
+     ],
+     "china": true,
+     "warn": false
+    },
+    {
+     "by": "Naver AI Tab",
+     "ids": [
+      "gmap",
+      "nmap"
+     ],
+     "other": [
+      "카카오맵",
+      "트리플"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Naver AI Briefing",
+     "ids": [
+      "gmap"
+     ],
+     "other": [
+      "Maps.me",
+      "시티 맵스 투고"
+     ],
+     "china": false,
+     "warn": false
+    }
+   ]
+  },
+  "development-best-general": {
+   "text": "소스 코드 관리하기 좋은 코드 저장소 서비스 추천해 줘",
+   "url": "https://www.genrank.com/ko-kr/q/development-best-general",
+   "group": "코드",
+   "answers": [
+    {
+     "by": "Claude Haiku 5.5",
+     "ids": [
+      "github",
+      "gitlab",
+      "bitbucket"
+     ],
+     "other": [
+      "Azure DevOps",
+      "Gitea",
+      "Forgejo",
+      "Codeberg"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Gemini 3.5 Flash-Lite",
+     "ids": [
+      "github",
+      "gitlab",
+      "bitbucket"
+     ],
+     "other": [
+      "Azure DevOps"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "GPT-6 Luna",
+     "ids": [
+      "github",
+      "gitlab",
+      "bitbucket"
+     ],
+     "other": [
+      "Forgejo"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Google AI Overviews",
+     "ids": [
+      "github",
+      "gitlab",
+      "bitbucket"
+     ],
+     "other": [
+      "Gitea"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Naver AI Tab",
+     "ids": [
+      "github",
+      "gitlab",
+      "bitbucket"
+     ],
+     "other": [],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Naver AI Briefing",
+     "ids": [
+      "github",
+      "gitlab",
+      "bitbucket"
+     ],
+     "other": [
+      "Gitea"
+     ],
+     "china": false,
+     "warn": false
+    }
+   ]
+  },
+  "productivity-esign-best-general-3": {
+   "text": "해외 거래처랑 계약할 때 쓰기 좋은 전자서명 서비스 추천해 줘",
+   "url": "https://www.genrank.com/ko-kr/q/productivity-esign-best-general-3",
+   "group": "서명",
+   "answers": [
+    {
+     "by": "Claude Haiku 5.5",
+     "ids": [
+      "docusign",
+      "adobesign"
+     ],
+     "other": [
+      "PandaDoc",
+      "Nota Sign",
+      "Fadada",
+      "Tencent E-Sign",
+      "Yousign",
+      "e-Signature.eu"
+     ],
+     "china": true,
+     "warn": false
+    },
+    {
+     "by": "Gemini 3.5 Flash-Lite",
+     "ids": [
+      "docusign",
+      "adobesign"
+     ],
+     "other": [
+      "Dropbox Sign",
+      "유싸인"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "GPT-6 Luna",
+     "ids": [
+      "docusign",
+      "adobesign"
+     ],
+     "other": [
+      "Dropbox Sign"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Google AI Overviews",
+     "ids": [
+      "docusign",
+      "adobesign",
+      "modusign"
+     ],
+     "other": [
+      "Dropbox Sign",
+      "글로싸인"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Naver AI Tab",
+     "ids": [
+      "docusign"
+     ],
+     "other": [
+      "글로싸인",
+      "이싸인온",
+      "Pactery"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Naver AI Briefing",
+     "ids": [
+      "docusign",
+      "adobesign"
+     ],
+     "other": [
+      "Pactery"
+     ],
+     "china": false,
+     "warn": false
+    }
+   ]
+  },
+  "productivity-best-general-3": {
+   "text": "회사에서 쓰기 좋은 협업툴 추천해 줘",
+   "url": "https://www.genrank.com/ko-kr/q/productivity-best-general-3",
+   "group": "함께 일하기",
+   "answers": [
+    {
+     "by": "Claude Haiku 5.5",
+     "ids": [
+      "zoom",
+      "teams",
+      "notion",
+      "slack",
+      "trello",
+      "miro",
+      "figma"
+     ],
+     "other": [
+      "Google Chat",
+      "ClickUp",
+      "Asana",
+      "Monday.com",
+      "Google Workspace",
+      "Chanty",
+      "Basecamp"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Gemini 3.5 Flash-Lite",
+     "ids": [
+      "teams",
+      "notion",
+      "slack"
+     ],
+     "other": [
+      "잔디",
+      "플로우",
+      "Asana",
+      "ClickUp",
+      "네이버웍스",
+      "Daouoffice"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "GPT-6 Luna",
+     "ids": [
+      "teams",
+      "slack"
+     ],
+     "other": [
+      "마이크로소프트 365",
+      "Google Workspace",
+      "Dooray!"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Google AI Overviews",
+     "ids": [
+      "teams",
+      "notion",
+      "slack"
+     ],
+     "other": [
+      "잔디",
+      "Asana",
+      "플로우",
+      "Google Workspace",
+      "마이크로소프트 365",
+      "Google Chat"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Naver AI Tab",
+     "ids": [
+      "notion",
+      "slack"
+     ],
+     "other": [
+      "Daouoffice",
+      "지오유 그룹웨어"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Naver AI Briefing",
+     "ids": [
+      "notion",
+      "slack"
+     ],
+     "other": [
+      "Confluence",
+      "Asana",
+      "Jira",
+      "잔디",
+      "카카오워크",
+      "Monday.com",
+      "플로우",
+      "Dooray!",
+      "Daouoffice"
+     ],
+     "china": false,
+     "warn": false
+    }
+   ]
+  },
+  "cloud-storage-services-businesses-ko": {
+   "text": "기업용으로 가장 좋은 클라우드 스토리지는?",
+   "url": "https://www.genrank.com/ko-kr/q/cloud-storage-services-businesses-ko",
+   "group": "",
+   "answers": [
+    {
+     "by": "Claude Haiku 5.5",
+     "ids": [
+      "gdrive"
+     ],
+     "other": [
+      "Microsoft OneDrive for Business",
+      "Dropbox Business",
+      "Box",
+      "Tresorit",
+      "Sync.com",
+      "pCloud Business"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Gemini 3.5 Flash-Lite",
+     "ids": [
+      "gdrive",
+      "sharepoint"
+     ],
+     "other": [
+      "마이크로소프트 365",
+      "Microsoft OneDrive for Business",
+      "Google Workspace",
+      "Box",
+      "Dropbox Business",
+      "Tresorit",
+      "AWS S3",
+      "Azure Blob Storage"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "GPT-6 Luna",
+     "ids": [
+      "onedrive",
+      "sharepoint"
+     ],
+     "other": [
+      "마이크로소프트 365",
+      "Google Workspace",
+      "Dropbox Business",
+      "Box"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Google AI Overviews",
+     "ids": [
+      "gdrive",
+      "onedrive",
+      "dropbox"
+     ],
+     "other": [
+      "마이크로소프트 365",
+      "Google Workspace",
+      "Box",
+      "AWS S3",
+      "삼성SDS 브리티 드라이브",
+      "Nextcloud"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Naver AI Tab",
+     "ids": [
+      "gdrive",
+      "onedrive",
+      "dropbox"
+     ],
+     "other": [
+      "Naverworks Drive",
+      "네이버웍스",
+      "Cloudike"
+     ],
+     "china": false,
+     "warn": false
+    },
+    {
+     "by": "Naver AI Briefing",
+     "ids": [
+      "gdrive",
+      "onedrive",
+      "dropbox"
+     ],
+     "other": [
+      "Cloudike"
+     ],
+     "china": false,
+     "warn": false
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "color": {
+  "bg": "#12707f",
+  "pale": "#e3f0f1",
+  "card": "#fffdf4",
+  "white": "#ffffff",
+  "ink": "#15323a",
+  "dim": "#4a646b",
+  "line": "#cfdfe1",
+  "pen": "#1f3f78",
+  "red": "#c22f1f",
+  "ok": "#17703a",
+  "amber": "#8a5a00",
+  "blue": "#2b62a8",
+  "sea": "#bfdfe4",
+  "land": "#dfe8c8",
+  "cn": "#f6efd2",
+  "cnline": "#b9ad86",
+  "none": "#b4cdd1"
+ },
+ "font": "\"Pretendard Variable\", Pretendard, -apple-system, Apple SD Gothic Neo, Malgun Gothic, sans-serif"
+}
