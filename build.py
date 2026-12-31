@@ -161,7 +161,7 @@ def main():
                    "p": [dict(zip("xy", place(p["lat"], p["lng"])), c=city.get(p["city"], p["city"]), ok=p["ok"]) for p in cn(s["id"])] if V[s["id"]] != "unknown" else []} for s in S],
             "alt": alt, "how": HOW, "first": FIRST, "qs": [], "city": city, "w": week, "u": {k: [q["url"], q["text"]] for k, q in G["questions"].items()}}
     t = (H / "template.html").read_text(encoding="utf-8")
-    key = '<p class="key"><b class="back">빨강</b> 안 열림 <b class="ok">초록</b> 열림 <b class="some">황토</b> 갈림</p>'
+    key = '<p class="key"><b class="back">빨강</b> 안 열림 <b class="ok">초록</b> 열림 <b class="some">황토</b> 섞임</p>'
     picture = '<div class="map"><svg viewBox="0 0 390 345" role="img" aria-label="서울에서 중국 도시들로 편지가 날아가는 지도">' + (H / "data/map.svg.txt").read_text(encoding="utf-8") + '<g id="ways"></g><g id="pins"></g><g id="let"></g></svg></div>'
     fixed = {"WEEK": week, "WHEN": day(max(r["at"] for r in last.values())), "APP": (H / "app.js").read_text(encoding="utf-8")}
     idx = "" if site else "index.html"
@@ -192,7 +192,7 @@ def main():
     fact = lambda r: (f'<section class="fact"><h2>AI는 중국에서 안 열리는 서비스도 자주 권해요</h2><p>AI 답 {F["answers"]}편 중 {F["hit"]}편이 중국에서 안 열리는 서비스를 권했어요. {warn}</p><p>링크를 주고받는 서비스를 물은 질문 {len(G["questions"])}개의 답을 중국에서 열어 본 기록과 맞춰 봤어요.</p>{qlist(r)}'
                       f'<p>출처: <a class="src" href="https://www.genrank.com/ko-kr/q/productivity-storage-best-general">GenRank.com 질문 페이지</a><br>측정 주: {week}</p></section>')
     group = lambda v: "".join(f'<li><a href="s/{s["id"]}/{idx}">{stamp(s["id"], "./")}{E(s["name"])}</a></li>' for s in S if V[s["id"]] == v)
-    index = '<section class="idx" id="all"><h2>재 보는 서비스 ' + str(len(S)) + "개</h2><p>여기 없는 주소도 메시지에 넣으면 그 자리에서 열어 봐요.</p>" + "".join(f'<details{" open" if v == "some" else ""}><summary>{n} {sum(x == v for x in V.values())}개</summary><ul>{group(v)}</ul></details>' for v, n in (("back", "거의 안 열려요"), ("some", "가끔 열려요"), ("ok", "거의 다 열려요"), ("unknown", "판단하지 못했어요")) if group(v)) + "</section>"
+    index = '<section class="idx" id="all"><h2>재 보는 서비스 ' + str(len(S)) + "개</h2><p>여기 없는 주소도 메시지에 넣으면 그 자리에서 열어 봐요.</p>" + "".join(f'<details{" open" if v == "some" else ""}><summary>{n} {sum(x == v for x in V.values())}개</summary><ul>{group(v)}</ul></details>' for v, n in (("back", "안 열림"), ("some", "가끔 열림"), ("ok", "열림"), ("unknown", "모름")) if group(v)) + "</section>"
 
     # 첫 장면: AI 답이 권한 서비스를 엽서 한 장씩으로 센다. 우리가 재는 서비스만 세고, 말한 차례는 모르니 많이 권한 순으로 적는다
     def cards(k):
@@ -233,22 +233,15 @@ def main():
         asked = sorted((x for x in asked if x[2]), key=lambda x: -x[2])
         A = [a for a in alt.get(s["group"], []) if a["id"] != i][:3]
         top, rest, both = together(A)
-        L = spots(P)
-        told = v != "unknown" and len(L) == 1 and L[0][3] in (0, L[0][2])  # 어디서나 같은 결과면 제목이, 도시는 지도가 이미 말한다. 날짜와 통신사, 잰 수만 적고 표는 뺀다
-        times = f" {E(L[0][1])} 인터넷에서 {L[0][2]}번" if told else ""
         body = '<section class="paper">'  # 지도 다음에는 바로 할 일이 온다. 언제 어떻게 쟀는지는 그 아래에 적는다
         if v in ("back", "some"):
             body += f'<h2>대신 이렇게 보내세요</h2><p>{HOW.get(s["group"], "내용을 메시지에 붙이거나 화면을 캡처해 보내세요.")}{" 링크가 꼭 필요하면 아래에서 새로 만드세요." if A else ""}{" " + top if top else ""}</p>' + ('<ul class="rows">' + "".join(f'<li><a class="go2" href="https://{a["open"]}" target="_blank" rel="noopener">{stamp(a["id"], r)}<span>{E(by[a["id"]]["name"])}{f"<small>{E(x)}</small>" if x else ""}</span><b>열기</b></a></li>' for a, x in zip(A, rest)) + "</ul>" + (f'<p class="dim">AI에게 「{E(G["questions"][A[0]["q"]]["text"])}」라고 물은 답을 셌어요. {both}출처: <a class="src" href="{G["questions"][A[0]["q"]]["url"]}">GenRank.com</a>, {week}</p>' if A[0]["q"] else "") if A else "")
-        body += f'<p class="dim">{"<br>".join(E(x) for x in s["links"])}<br>{day(last[i]["at"])}에{times} 열어 봤어요</p>' + ("" if told else by_result(P, city))
         body += f'<div class="acts"><a class="b1" href="{r}{idx}">내 메시지 검사하기</a>' + (f'<a class="b2" href="https://{OPEN.get(i, s["probe"])}" target="_blank" rel="noopener">{E(s["name"])} 열기</a>' if v == "ok" else "") + "</div></section>"
-        if len(days) > 1:
-            log, rate = {}, set()  # 결과가 같은 날은 한 줄로 묶는다
-            for d, x in sorted(days.items(), reverse=True)[:14]:
-                ok = [p["ok"] for p in x["probes"] if p["country"] == "CN"]
-                log.setdefault(f"중국에서 {len(ok)}번 중 {sum(ok)}번 열림", []).append(day(d))
-                rate.add(sum(ok) / len(ok))
-            if len(rate) > 1:  # 날마다 같은 결과면 제목과 위 표가 이미 말한다. 달라진 날이 있을 때만 적는다
-                body += '<section class="box"><h2>잰 기록</h2><ul>' + "".join(f'<li><b>{", ".join(ds)}</b><p>{"날마다 " if len(ds) > 1 else ""}{t_}</p></li>' for t_, ds in log.items()) + "</ul></section>"
+        log = {}  # 결과가 같은 날은 한 줄로 묶는다. 주소와 날짜, 통신사는 이 기록 한 곳에만 적는다
+        for d, x in sorted(days.items(), reverse=True)[:14]:
+            ok = [p["ok"] for p in x["probes"] if p["country"] == "CN"]
+            log.setdefault(f"중국에서 {len(ok)}번 중 {sum(ok)}번 열림", []).append(day(d))
+        body += f'<section class="box"><h2>열어 본 기록</h2><p>{E(", ".join(s["links"]))} 주소를 열어 봤어요.</p>' + ("<ul>" + "".join(f'<li><b>{", ".join(ds)}</b><p>{"날마다 " if len(ds) > 1 else ""}{t_}</p></li>' for t_, ds in log.items()) + "</ul>" if log else f'<p>{day(last[i]["at"])}에 재 봤지만 판단하지 못했어요</p>') + by_result(P, city) + "</section>"
         if asked:
             same = {}  # 권한 답 수가 같은 질문은 한 소제목 아래에 묶는다
             for k, q, n_ in asked:

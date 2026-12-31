@@ -51,18 +51,25 @@ async function look(host) {
 
 /* 편지 날리기 */
 let raf; const [sx, sy] = [328.4, 89.4];
-const ctl = (p) => [(sx + p.x) / 2, Math.min(sy, p.y) - 46], at = (p, t) => { const c = ctl(p), u = 1 - t; return [u * u * sx + 2 * u * t * c[0] + t * t * p.x, u * u * sy + 2 * u * t * c[1] + t * t * p.y]; };
+/* 서울에서 같은 쪽에 있는 도시는 휘는 만큼을 달리해 줄을 부챗살처럼 벌린다 */
+function bend(P) {
+  const A = [...new Map(P.map((p) => [p.c, Math.atan2(p.y - sy, sx - p.x)]))].sort((a, b) => a[1] - b[1]), B = {}; let n = 0;
+  A.forEach(([c, a], i) => { n = i && a - A[i - 1][1] < .22 ? n + 1 : 0; B[c] = .36 - Math.min(n, 2) * .2; }); for (const p of P) p.b = B[p.c];
+}
+const ctl = (p) => [(sx + p.x) / 2 + (sy - p.y) * p.b, (sy + p.y) / 2 + (p.x - sx) * p.b], at = (p, t) => { const c = ctl(p), u = 1 - t; return [u * u * sx + 2 * u * t * c[0] + t * t * p.x, u * u * sy + 2 * u * t * c[1] + t * t * p.y]; };
 function letter(id) {
   const g = sv('g', {}), s = by(id); g.append(sv('rect', { x: -19, y: -13, width: 38, height: 26, rx: 2, fill: '#ffffff', stroke: '#15323a', 'stroke-width': 1.6 }), sv('path', { d: 'M-19 -12L0 3L19 -12', fill: 'none', stroke: '#15323a', 'stroke-width': 1.6 }));
   if (id && s && !s.ic) g.append(sv('text', { class: 'ini', x: 0, y: 6, 'text-anchor': 'middle' }, s.n[0]));
   if (s && s.ic) g.append(sv('image', { href: R + 'logos/' + id + '.webp', x: -8, y: -9, width: 16, height: 16 })); return g;
 }
 function fly(F, end) {   // F = [{id, p:{c,x,y,ok}}]
-  cancelAnimationFrame(raf);
+  cancelAnimationFrame(raf); bend(F.map((f) => f.p));
   $('#ways').replaceChildren(...F.map(({ p }) => { const c = ctl(p); return sv('path', { class: 'way', d: `M${sx} ${sy}Q${c[0]} ${c[1]} ${p.x} ${p.y}` }); }));
   const put = [], pins = F.map(({ p }) => { const k = [sv('circle', { class: 'pin', cx: p.x, cy: p.y, r: 6 })]; if (put.some((q) => q.c === p.c)) return k; const near = put.find((q) => Math.abs(q.y - p.y) < 20 && Math.abs(q.x - p.x) < 70); put.push(p); if (near) { near.t.textContent += '·' + p.c; p.t = near.t; return k; }   // 바짝 붙은 도시는 이름표를 하나로 묶는다
     const left = p.x > 60 + p.c.length * 7; p.t = sv('text', { x: p.x + (left ? -10 : 10), y: p.y + 5, 'text-anchor': left ? 'end' : 'start' }, p.c); k.push(p.t); return k; });
   $('#pins').replaceChildren(sv('circle', { class: 'pin', cx: sx, cy: sy, r: 6 }), sv('text', { x: sx + 10, y: sy + 22 }, '서울'), ...pins.flat());
+  const box = [];   // 여러 날 잰 도시가 많으면 이름이 겹친다. 겹치는 이름은 숨기고 점만 둔다. 도시마다 결과는 아래 「통신사와 횟수 보기」에 있다
+  for (const t of $('#pins').querySelectorAll('text:not(.ini)')) { const b = t.getBBox(); if (box.some((q) => b.x < q.x + q.width && q.x < b.x + b.width && b.y < q.y + q.height - 6 && q.y < b.y + b.height - 6)) t.setAttribute('visibility', 'hidden'); else box.push(b); }
   const tone = (p) => p.mix ? 'a' : p.ok ? 'g' : 'r';
   let nb = 0; const back = F.map((f) => f.p.ok ? 0 : nb++);
   const L = F.map((f) => letter(f.id)); $('#let').replaceChildren(...L); const t0 = performance.now(), T = still ? 1 : 1400;
@@ -148,7 +155,7 @@ function fixer(it) {
     sync(); if (!items.includes(it)) { typed(); return; } text = text.replace(it.u, n.u); $('textarea').value = text; edit(false); Object.assign(it, { s: n.s, err: '', ...n }); draw(); closing(); $('#st').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
   };
   const ft = el('div', null, 'ft'); ft.append(cut); if (alts[0] && alts[0].q) { const l = el('a', 'AI 추천 답 보기', 'b3'); l.href = R + 'q/' + alts[0].q + '/' + IDX; ft.append(l); }
-  box.append(lab, inp, out, src); if (!first) d.append(...tip); d.append(ft); return d;   // 새 링크 칸은 고르는 목록 바로 아래에 둔다
+  if (src) box.append(src); box.append(lab, inp, out); if (!first) d.append(...tip); d.append(ft); return d;   // 출처는 고르는 목록 바로 아래에 둔다. 칸 밑에 두면 칸 설명처럼 읽힌다
 }
 async function judge(it) {
   if (it.kind === 'known') { it.v = it.s.v; it.p = it.s.p; }
@@ -258,7 +265,7 @@ function scene(q) {
 }
 /* 가까운 도시는 하나만 써서 점과 이름이 겹치지 않게 하고, 열린 도시와 안 열린 도시를 되도록 가른다. 돌아온 편지는 한국 아래 바다에 서비스별로 모은다 */
 function flock(q) {
-  const F = [], N = [], near = (p) => N.find((c) => c.c === p.c || Math.hypot(c.x - p.x, (c.y - p.y) * 2) <= 60);
+  const F = [], N = [], lead = (p) => p.x > 60 + p.c.length * 7, near = (p) => N.find((c) => c.c === p.c || Math.hypot(c.x - p.x, (c.y - p.y) * 2) <= 60 || (Math.abs(c.y - p.y) < 20 && Math.abs(c.x - p.x) < 110 && lead(c) !== lead(p)));   // lead: 이름이 점 왼쪽에 온다. 두 이름이 마주 보고 겹치는 도시는 하나만
   for (const [id, m] of q.c) {   // 잰 결과를 그대로 그린다. 도시는 자리만 보고 고르고, 열렸는지는 보지 않는다
     const all = by(id).p, P = all.filter((p) => { const c = near(p); if (!c) N.push({ ...p }); return !c || c.c === p.c; }), U = P.length ? P : all.slice(0, 1).map((p) => ({ ...p, x: near(p).x, y: near(p).y, c: near(p).c }));
     for (let k = 0; k < m; k++) F.push({ id, v: U[k % U.length].ok ? 'g' : 'r', p: U[k % U.length], o: (F.length * 7) % 25 });
@@ -266,11 +273,11 @@ function flock(q) {
   for (const f of F) { f.k = F.filter((x) => x.id === f.id && x.v === 'r').indexOf(f); }
   for (const c of N) { const V = new Set(F.filter((f) => f.p.c === c.c).map((f) => f.v)); c.v = V.size > 1 ? 'a' : [...V][0]; }
   for (let n = N.length; n--;) if (!N[n].v) N.splice(n, 1);
-  F.sort((a, b) => a.o - b.o);   // 서비스가 섞여 날아가게
+  bend(F.map((f) => f.p)); F.sort((a, b) => a.o - b.o);   // 서비스가 섞여 날아가게
   const back = q.c.filter(([id]) => F.some((f) => f.id === id && f.v === 'r')), spot = (id, k) => { const n = back.findIndex(([x]) => x === id); return [304 + (n % 2) * 50 + k * 2, 212 + Math.floor(n / 2) * 42 - k * 2]; };
   $('#ways').replaceChildren(...F.map(({ p }) => { const c = ctl(p); return sv('path', { class: 'way', d: `M${sx} ${sy}Q${c[0]} ${c[1]} ${p.x} ${p.y}` }); }));
   const pins = N.map((p) => sv('circle', { class: 'pin', cx: p.x, cy: p.y, r: 6 })), cap = sv('text', { x: 382, y: 184, 'text-anchor': 'end', visibility: 'hidden' }, '돌아온 편지');
-  $('#pins').replaceChildren(sv('circle', { class: 'pin', cx: sx, cy: sy, r: 5 }), ...pins); const names = [...N.map((p) => { const l = p.x > 60 + p.c.length * 7; return sv('text', { x: p.x + (l ? -11 : 11), y: p.y + 6, 'text-anchor': l ? 'end' : 'start' }, p.c); }), sv('text', { x: sx + 8, y: sy + 26 }, '서울'), cap];   // 이름은 날아가는 편지보다 위에 그려 늘 읽힌다
+  $('#pins').replaceChildren(sv('circle', { class: 'pin', cx: sx, cy: sy, r: 5 }), ...pins); const names = [...N.map((p) => { const l = lead(p); return sv('text', { x: p.x + (l ? -11 : 11), y: p.y + 6, 'text-anchor': l ? 'end' : 'start' }, p.c); }), sv('text', { x: sx + 8, y: sy + 26 }, '서울'), cap];   // 이름은 날아가는 편지보다 위에 그려 늘 읽힌다
   const L = F.map((f) => letter(f.id)), t0 = performance.now(), T = still ? 1 : 1500; $('#let').replaceChildren(...F.map((f, i) => [f.k, L[i]]).sort((a, b) => a[0] - b[0]).map((x) => x[1]), ...names);
   const step = (now) => {
     let run = false;
