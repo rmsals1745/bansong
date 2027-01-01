@@ -73,7 +73,7 @@ def test_every_page_is_filled_and_has_its_own_title():
     assert len(pages) == 1 + len(measure.services()) + len(fetch_genrank.QUESTIONS)
     assert len({re.search("<title>(.*?)</title>", t)[1] for t in text}) == len(pages)
     assert all("출처: <a" in t and "GenRank.com" in t and "측정 주" in t and "{{" not in t.split("<script>")[0] for t in text)
-    assert "안 열려요" in text[pages.index(build.OUT / "index.html")].split("<script>")[0]
+    assert "안 열리는 곳이에요" in text[pages.index(build.OUT / "index.html")].split("<script>")[0]
 
 
 def test_public_build_has_addresses(monkeypatch):
@@ -97,10 +97,10 @@ def test_first_scene_counts_every_recommendation_once():
     said = [measure.verdict(last[i]["probes"]) for a in q["answers"] for i in a["ids"] if i in last]
     said = [v for v in said if v != "unknown"]
     html = (build.OUT / "index.html").read_text(encoding="utf-8").split("<script>")[0]
-    assert f"AI가 권한 {len(said)}번 중 {said.count('back')}번은 중국에서 안 열려요" in html and q["text"] in html
+    assert f"AI가 권한 {len(said)}번 중 {said.count('back')}번은 중국에서 안 열리는 곳이에요" in html and q["text"] in html
 
 
 def test_counts_are_only_shown_for_the_question_named_as_the_source():
     A = [{"q": q, "t": [f"AI 답 6편 중 {n}편", "중국에서 4번 중 4번", ""]} for q, n in (("가", 4), ("가", 4), ("나", 4))]
-    assert build.together(A) == ("셋 다 중국에서 4번 중 4번 열렸어요.", ["AI 답 6편 중 4편이 추천"] * 2 + [""], "")
-    assert build.together(A[:2]) == ("둘 다 중국에서 4번 중 4번 열렸어요.", ["", ""], "둘 다 AI 답 6편 중 4편에 나왔어요. ")
+    assert build.together(A) == ("아래 세 곳은 중국에서 4번 중 4번 열렸어요.", ["AI 답 6편 중 4편이 추천"] * 2 + [""], "")
+    assert build.together(A[:2]) == ("아래 두 곳은 중국에서 4번 중 4번 열렸어요.", ["", ""], "둘 다 AI 답 6편 중 4편에 나왔어요. ")

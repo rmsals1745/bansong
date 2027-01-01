@@ -109,8 +109,8 @@ function why(it, calm) {   // calm: 모두 열릴 때. 결과는 도착 소인�
 }
 /* 대신 쓸 서비스에 똑같은 값은 목록 위에 한 번만 적는다 → [위에 적을 글, 줄마다 남길 글]. t = [AI 답 수, 열어 본 수, 덧붙일 말]. build.py 의 together 와 같다 */
 function together(A) {
-  let [r, c] = [0, 1].map((k) => A.length > 1 && A[0].t[k] && A.every((a) => a.t[k] === A[0].t[k])); r = r && A.every((a) => a.q === A[0].q); const all = A.length === 2 ? '둘 다 ' : '셋 다 ';
-  return [c ? all + A[0].t[1] + ' 열렸어요. ' : '', A.map(({ t, q }) => [!r && q === A[0].q && t[0] && t[0] + '이 추천', !c && t[1] && t[1] + ' 열림', t[2]].filter(Boolean).join('\n')), r ? all + A[0].t[0] + '에 나왔어요. ' : ''];
+  let [r, c] = [0, 1].map((k) => A.length > 1 && A[0].t[k] && A.every((a) => a.t[k] === A[0].t[k])); r = r && A.every((a) => a.q === A[0].q); const all = A.length === 2 ? '둘 다 ' : '셋 다 ', here = A.length === 2 ? '아래 두 곳은 ' : '아래 세 곳은 ';
+  return [c ? here + A[0].t[1] + ' 열렸어요. ' : '', A.map(({ t, q }) => [!r && q === A[0].q && t[0] && t[0] + '이 추천', !c && t[1] && t[1] + ' 열림', t[2]].filter(Boolean).join('\n')), r ? all + A[0].t[0] + '에 나왔어요. ' : ''];
 }
 /* 메시지 칸의 지금 글을 기준으로 맞춘다. 글에서 지운 링크는 목록에서도 빠진다. 새로 적은 링크가 있으면 false */
 function sync() {
@@ -143,7 +143,7 @@ function fixer(it) {
     const ul = el('ul'), [top, rest, both] = together(alts);
     box.append(el('p', it.s.g === '영상' ? '내가 찍은 영상이면 새 링크로' : '새 링크로 바꾸기', 'tt'), el('p', top + '하나를 열어 다시 올리고, 받은 공유 링크를 아래에 붙여넣으세요.', 'tip'), ul);
     for (const [i, alt] of alts.entries()) { const li = el('li'), a = el('a', null, 'go2'), n = el('span', by(alt.id).n); if (rest[i]) n.append(el('small', rest[i])); a.href = 'https://' + alt.open; a.target = '_blank'; a.rel = 'noopener'; a.append(icon({ s: by(alt.id) }), n, el('b', '열기')); li.append(a); ul.append(li); }
-    if (alts[0].q) { src = el('p', `AI에게 「${D.u[alts[0].q][1]}」라고 물은 답을 셌어요. ${both}출처: `, 'src2'); const s = src, g = el('a', 'GenRank.com'); g.href = D.u[alts[0].q][0]; s.append(g, ', ' + D.w); }
+    if (alts[0].q) { src = el('p', `AI에게 「${D.u[alts[0].q][1]}」라고 물은 답을 셌어요. ${both}출처: `, 'src2'); const s = src, g = el('a', 'GenRank.com의 이 질문'); g.href = D.u[alts[0].q][0]; s.append(g, ', ' + D.w); }
   }
   const cut = el('button', '이 링크 빼기', 'b3'); cut.type = 'button'; cut.onclick = () => cutLink(it);
   const id = 'f' + items.indexOf(it), lab = el('label', nm(it) + ' 대신 넣을 새 링크'), inp = el('input'), out = el('output'); lab.htmlFor = inp.id = id; inp.placeholder = '여기에 붙여넣으세요'; inp.inputMode = 'url'; inp.autocomplete = 'off';
@@ -186,6 +186,7 @@ function draw() {
     if (bad(it)) { const d = el('details'); d.open = first; first = false; it.d = d; d.ontoggle = () => { if (d.open) for (const x of items) if (x.d && x.d !== d) x.d.open = false; }; d.append(r, fixer(it)); li.append(d); } else { li.append(r); if (it.kind === 'short') { const a = el('button', '긴 주소로 바꿔 적기', 'b3'); a.type = 'button'; a.onclick = () => $('#edit').click(); li.append(a); } if (it.err && it.kind !== 'over') { const a = el('button', '다시 보내 보기', 'b3'); a.type = 'button'; a.onclick = () => go(); li.append(a); } }
     ul.append(li);
   }
+  if (b.length) k.push(el('h2', `바꿀 링크 ${b.length}개`));   // 바꾸는 카드에 제목을 둔다. 붙여넣기 단추 위에 두면 단추와 따로 논다
   k.push(ul); if (!w && items.some((x) => x.p.length)) k.push(el('p', (once ? '서비스 주소를 ' + once + '에서 열어 봤어요. ' : '') + '보낼 링크까지 열어 보지는 않았어요. 공유 설정이나 받는 사람 인터넷에 따라 다를 수 있어요.', 'dim'));
   if (cutOne) { const e = el('button', '앞뒤 말 고치기', 'b3'); e.type = 'button'; e.onclick = () => $('#edit').click(); k.push(e); }
   const acts = el('div', null, 'acts');   // 글 복사는 엽서 아래 큰 단추 하나뿐이다
@@ -253,7 +254,7 @@ const seen = typeof IntersectionObserver === 'function' ? new IntersectionObserv
 function scene(q) {
   cancelAnimationFrame(raf); for (const k of ['#ways', '#pins', '#let']) $(k).replaceChildren();
   const sum = (f) => q.c.reduce((n, [id, m]) => n + (f(by(id)) ? m : 0), 0), sn = $('#sn');
-  $('#sq').textContent = q.t; $('#sr').textContent = `AI가 권한 ${sum(() => 1)}번 중 ${sum((s) => s.v === 'back')}번은 중국에서 안 열려요`; $('a', sn).href = q.u;
+  $('#sq').textContent = q.t; $('#sr').textContent = `AI가 권한 ${sum(() => 1)}번 중 ${sum((s) => s.v === 'back')}번은 중국에서 안 열리는 곳이에요`; $('a', sn).href = q.u;
   sn.firstChild.textContent = `AI 답 ${q.a}편에 나온 서비스를 셌어요.${q.o ? ` 중국에서 재 보지 않은 서비스 ${q.o}개는 빼고 셌어요.` : ''}`;
   $('#ss').replaceChildren(...q.c.map(([id], i) => {   // 누르면 그 서비스 링크가 든 메시지를 아래 엽서에 넣어, 바꾸는 데까지 이어 준다
     const s = by(id), b = el('button'), w = el('span', null, 'sp'), m = postmark({ v: s.v }); b.type = 'button'; b.setAttribute('aria-label', `${{ back: '반송', some: '주의', ok: '도착' }[s.v]} ${s.n}, ${WORD[s.v]}. 이 서비스 링크를 메시지에 넣어 보기`);

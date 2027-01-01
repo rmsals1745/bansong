@@ -118,7 +118,7 @@ def together(A):
     r = r and len({a["q"] for a in A}) == 1  # 같은 질문에서 센 수일 때만 묶는다
     top = ""
     if c:
-        top = ("둘 다 " if len(A) == 2 else "셋 다 ") + A[0]["t"][1] + " 열렸어요."
+        top = ("아래 두 곳은 " if len(A) == 2 else "아래 세 곳은 ") + A[0]["t"][1] + " 열렸어요."
     rest = [[x for x in (t[0] + "이 추천" if t[0] and not r and q == A[0]["q"] else "", t[1] + " 열림" if t[1] and not c else "", t[2]) if x] for t, q in ((a["t"], a["q"]) for a in A)]  # 출처 줄에 적는 질문과 다른 질문에서 센 수는 적지 않는다
     return top, ["\n".join(x) for x in rest], ("둘 다 " if len(A) == 2 else "셋 다 ") + A[0]["t"][0] + "에 나왔어요. " if r else ""
 
@@ -161,7 +161,7 @@ def main():
                    "p": [dict(zip("xy", place(p["lat"], p["lng"])), c=city.get(p["city"], p["city"]), ok=p["ok"]) for p in cn(s["id"])] if V[s["id"]] != "unknown" else []} for s in S],
             "alt": alt, "how": HOW, "first": FIRST, "qs": [], "city": city, "w": week, "u": {k: [q["url"], q["text"]] for k, q in G["questions"].items()}}
     t = (H / "template.html").read_text(encoding="utf-8")
-    key = '<p class="key"><b class="back">빨강</b> 안 열림 <b class="ok">초록</b> 열림 <b class="some">황토</b> 섞임</p>'
+    key = '<p class="key"><b class="back">빨강</b> 안 열림 <b class="ok">초록</b> 열림 <b class="some">황토</b> 갈림</p>'
     picture = '<div class="map"><svg viewBox="0 0 390 345" role="img" aria-label="서울에서 중국 도시들로 편지가 날아가는 지도">' + (H / "data/map.svg.txt").read_text(encoding="utf-8") + '<g id="ways"></g><g id="pins"></g><g id="let"></g></svg></div>'
     fixed = {"WEEK": week, "WHEN": day(max(r["at"] for r in last.values())), "APP": (H / "app.js").read_text(encoding="utf-8")}
     idx = "" if site else "index.html"
@@ -181,6 +181,8 @@ def main():
     # 줄에는 결과를 한 번만 적는다: 잰 횟수(small)를 적으면 반송·도착 글자는 뺀다
     row = lambda i, r, small="": f'<li><a class="rw" href="{r}s/{i}/{idx}">{stamp(i, r)}<span>{E(by[i]["name"])}' + (f"<small>{E(small)}</small></span>" if small else f'</span><b class="v {V[i]}">{WORD[V[i]]}</b>') + "</a></li>"
     ask = {k: sum(any(V.get(i) == "back" for i in a["ids"]) for a in q["answers"]) for k, q in G["questions"].items()}
+    # 여러 질문에서 센 숫자에는 그 질문 페이지를 모두 잇는다. 줄마다 되풀이하지 않고 한 번에 펼친다
+    srcs = lambda ks: f'<p>출처: GenRank.com, 측정 주: {week}</p><details class="fold"><summary>GenRank.com 질문 페이지 {len(ks)}개</summary><div class="qs">' + "".join(f'<div><a href="{G["questions"][k]["url"]}">{E(G["questions"][k]["text"])}</a></div>' for k in ks) + "</div></details>"
     asked_row = lambda r, k, q: f'<div><a href="{r}q/{k}/{idx}">{E(q["text"])}</a></div>'
 
     def fold(rows, n, label):
@@ -190,7 +192,7 @@ def main():
     qlist = lambda r, now="": '<div class="qs">' + fold([asked_row(r, k, q) for k, q in sorted(G["questions"].items(), key=lambda x: -ask[x[0]]) if k != now], 4, "질문") + "</div>"
     warn = f"중국에서 막힌다고 알려 준 답은 {F['warn']}편이에요." if F["warn"] else "중국에서 막힌다고 알려 준 답은 없어요."
     fact = lambda r: (f'<section class="fact"><h2>AI는 중국에서 안 열리는 서비스도 자주 권해요</h2><p>AI 답 {F["answers"]}편 중 {F["hit"]}편이 중국에서 안 열리는 서비스를 권했어요. {warn}</p><p>링크를 주고받는 서비스를 물은 질문 {len(G["questions"])}개의 답을 중국에서 열어 본 기록과 맞춰 봤어요.</p>{qlist(r)}'
-                      f'<p>출처: <a class="src" href="https://www.genrank.com/ko-kr/q/productivity-storage-best-general">GenRank.com 질문 페이지</a><br>측정 주: {week}</p></section>')
+                      f'{srcs(G["questions"])}</section>')
     group = lambda v: "".join(f'<li><a href="s/{s["id"]}/{idx}">{stamp(s["id"], "./")}{E(s["name"])}</a></li>' for s in S if V[s["id"]] == v)
     index = '<section class="idx" id="all"><h2>재 보는 서비스 ' + str(len(S)) + "개</h2><p>여기 없는 주소도 메시지에 넣으면 그 자리에서 열어 봐요.</p>" + "".join(f'<details{" open" if v == "some" else ""}><summary>{n} {sum(x == v for x in V.values())}개</summary><ul>{group(v)}</ul></details>' for v, n in (("back", "안 열림"), ("some", "가끔 열림"), ("ok", "열림"), ("unknown", "모름")) if group(v)) + "</section>"
 
@@ -205,20 +207,21 @@ def main():
     tot, bk = sum(m for _, m in q0["c"]), sum(m for i, m in q0["c"] if V[i] == "back")
     scene = (f'<section class="sc" id="sc"><div class="pc"><div class="in"><p class="to">AI에게 물었어요</p><p class="hand" id="sq">{E(q0["t"])}</p>'
              f'<div class="ss" id="ss">' + "".join(f'<a href="s/{i}/{idx}"><span class="sp">{stamp(i, "./")}</span><span class="ln {V[i]}">{E(by[i]["name"])}</span></a>' for i, _ in q0["c"]) + '</div></div></div>'
-             f'<div class="res"><h2 id="sr">AI가 권한 {tot}번 중 {bk}번은 중국에서 안 열려요</h2><p class="dim" id="sn">{counted(q0)}<br>출처: <a href="{q0["u"]}">GenRank.com</a>, {week}</p></div>'
+             f'<div class="res"><h2 id="sr">AI가 권한 {tot}번 중 {bk}번은 중국에서 안 열리는 곳이에요</h2><p class="dim" id="sn">{counted(q0)}<br>출처: <a href="{q0["u"]}">GenRank.com의 이 질문</a>, {week}</p></div>'
              f'<div class="two"><button class="b2" type="button" id="nq">다른 질문</button><a class="b1" href="#f">내 메시지 검사하기</a></div><div class="mk">{picture}{key}</div></section>')
     ex = [i for i in ("gphotos", "gdrive", "zoom")]
     n = sum(V[i] in ("back", "some") for i in ex)
     swap = lambda i: alt.get(by[i]["group"], [{}])[0]
-    first = "".join(row(i, "./", count(i)) + (f'<li class="how"><p>{josa(E(by[swap(i)["id"]]["name"]), "으로", "로")} 보내세요. {E(together([swap(i)])[1][0].splitlines()[0])}.</p></li>' if V[i] in ("back", "some") and swap(i) else "") for i in ex)
+    src_ = lambda k: f' 출처: <a href="{G["questions"][k]["url"]}">GenRank.com의 이 질문</a>, {week}' if k else ""
+    first = "".join(row(i, "./", count(i)) + (f'<li class="how"><p>{josa(E(by[swap(i)["id"]]["name"]), "으로", "로")} 보내세요. {E(together([swap(i)])[1][0].splitlines()[0])}.{src_(swap(i)["q"])}</p></li>' if V[i] in ("back", "some") and swap(i) else "") for i in ex)
     data["qs"] = QS
     write("", "home", [], TITLE="반송주의: 이 링크, 중국에 있는 사람도 열 수 있을까요?", DESC="중국에 있는 사람에게 메시지를 보내기 전에 붙여넣으세요. 구글 드라이브, 유튜브, 줌 링크가 중국 통신사 인터넷에서 열리는지 직접 재서 알려 주고, 바꿔 보낼 메시지를 만들어 줍니다.",
-          H1="AI가 권한 곳, 중국에 있는 사람도 열 수 있을까요?", LEAD='<a class="news" id="news" href="#bx" hidden></a>',
-          TOP=scene + '<div class="ask" id="f"><h2>보내려던 메시지에서도 찾아 드려요</h2><p id="lead">안 열릴 링크에 빨간 줄을 긋고, 바꿔 보낼 글을 만들어요.</p></div><form><div class="pc"><div class="in"><div class="st" id="st"></div><div id="msg" hidden></div>'
+          H1="이 링크, 중국에 있는 사람도 열 수 있을까요?", LEAD='<p id="lead">메시지를 붙여넣으면 안 열릴 링크를 찾아 바꿔 드려요.</p><a class="news" id="news" href="#bx" hidden></a>',
+          TOP='<i id="f"></i><form><div class="pc"><div class="in"><div class="st" id="st"></div><div id="msg" hidden></div>'
               f'<textarea aria-label="보낼 메시지" placeholder="보내려던 메시지를 여기에 붙여넣으세요" spellcheck="false">{E(SAMPLE)}</textarea><p class="ad"><span id="ex">받는 곳 중국</span><button class="b3" type="button" id="edit" hidden>직접 고치기</button></p></div></div>'
               f'<div class="toast" role="status" id="to">바꿀 링크 {n}개</div><div class="two"><button class="b2" type="button" id="paste">붙여넣기</button><button class="b1">안 열릴 링크 찾기</button></div>'
               '<p class="hint">붙여넣은 글은 이 기기에서만 읽어요. 처음 보는 주소는 사이트 이름만 측정 서버로 보내요.</p></form>',
-          BODY=f'<section class="paper" id="pa"><ul class="rows">{first}</ul></section><section class="box"><h2>내 편지함</h2><ul id="bx"><li>자주 보내는 링크를 넣어 두면, 다음에 왔을 때 바뀐 것을 알려 줘요.</li></ul><button class="b2" type="button" id="cal" hidden>매주 다시 확인하게 달력에 넣기</button></section>{fact("./")}{index}')
+          BODY=f'<section class="paper" id="pa"><h2>바꿀 링크 {n}개</h2><ul class="rows">{first}</ul></section><section class="box"><h2>내 편지함</h2><ul id="bx"><li>자주 보내는 링크를 넣어 두면, 다음에 왔을 때 바뀐 것을 알려 줘요.</li></ul><button class="b2" type="button" id="cal" hidden>매주 다시 확인하게 달력에 넣기</button></section><div class="ask"><h2>AI가 권한 곳은 중국에서 열릴까요?</h2></div>{scene}{fact("./")}{index}')
 
     data["qs"] = []
     head = {"back": "링크는 중국에서 안 열려요", "some": "링크, 중국에서 안 열리는 곳도 있어요", "ok": "링크는 중국에서도 열려요", "unknown": "링크는 아직 몰라요"}
@@ -229,6 +232,8 @@ def main():
         for x in hist:
             if x["id"] == i and measure.verdict(x["probes"]) != "unknown":
                 days[x["at"][:10]] = x
+        mixed = len({measure.verdict(x["probes"]) for x in days.values()}) > 1  # 날마다 결과가 달랐으면 제목 아래에서 먼저 말한다
+        said = head[v].replace("중국에서 안", "중국에서 거의 안") if v == "back" and any(p["ok"] for p in P) else head[v]
         asked = [(k, q, sum(i in a["ids"] for a in q["answers"])) for k, q in G["questions"].items()]
         asked = sorted((x for x in asked if x[2]), key=lambda x: -x[2])
         A = [a for a in alt.get(s["group"], []) if a["id"] != i][:3]
@@ -246,9 +251,9 @@ def main():
             same = {}  # 권한 답 수가 같은 질문은 한 소제목 아래에 묶는다
             for k, q, n_ in asked:
                 same.setdefault(f'{len(q["answers"])}편 중 {n_}편', []).append(asked_row(r, k, q))
-            body += f'<section class="fact"><h2>{josa(E(s["name"]), "을", "를")} 권한 AI 답</h2>' + "".join(f'<h3>{t_}</h3><div class="qs">{"".join(x)}</div>' for t_, x in same.items()) + f'<p>출처: <a class="src" href="{asked[0][1]["url"]}">GenRank.com 질문 페이지</a><br>측정 주: {week}</p></section>'
-        write(f"s/{i}/", "s", [i], TITLE=f"{s['name']} 링크, 중국에서 열릴까요? | 반송주의", DESC=f"{s['name']} {head[v]}. {count(i)}. 중국 통신사 인터넷에서 직접 연 기록과 대신 보낼 서비스를 보여 줍니다.",
-              H1=f"{E(s['name'])} {head[v]}", BODY=body)
+            body += f'<section class="fact"><h2>{josa(E(s["name"]), "을", "를")} 권한 AI 답</h2>' + "".join(f'<h3>{t_}</h3><div class="qs">{"".join(x)}</div>' for t_, x in same.items()) + f'{srcs([k for k, _, _ in asked])}</section>'
+        write(f"s/{i}/", "s", [i], TITLE=f"{s['name']} 링크, 중국에서 열릴까요? | 반송주의", DESC=f"{s['name']} {said}. {count(i)}. 중국 통신사 인터넷에서 직접 연 기록과 대신 보낼 서비스를 보여 줍니다.",
+              H1=f"{E(s['name'])} {said}", LEAD="<p>날마다 결과가 달랐어요. 제목은 가장 최근에 잰 결과예요.</p>" if mixed else "", BODY=body)
 
     for k, q in G["questions"].items():
         r, n_ = "../../", len(q["answers"])
@@ -262,7 +267,7 @@ def main():
         good = [i for i in ids if V[i] == "ok"]
         say = f"AI가 추천한 것 중 {', '.join(by[i]['name'] for i in good[:3])}{josa(by[good[:3][-1]]['name'], '은', '는')[len(by[good[:3][-1]]['name']):]} 중국에서도 열려요." if good else "AI가 추천한 것 중 우리가 재 본 것은 모두 안 열리는 곳이 있어요."
         n1, n0 = sum(m for _, m in cards(k)), sum(m for i, m in cards(k) if V[i] == "back")
-        lead_ = f"AI가 권한 {n1}번 중 {n0}번은 중국에서 안 열려요." if n0 else "여기서 AI가 권한 것 중 거의 안 열리는 서비스는 없어요."
+        lead_ = f"{'우리가 재 본 서비스만 세면, ' if other else ''}AI가 권한 {n1}번 중 {n0}번은 중국에서 안 열리는 곳이에요." if n0 else "여기서 AI가 권한 것 중 거의 안 열리는 서비스는 없어요."
         lead = next((i for i in ids if V[i] in ("back", "some")), ids[0])  # 지도에는 하나만: 되돌아온 것 가운데 가장 많이 추천된 서비스
         write(f"q/{k}/", "q", [lead], TOP=f'<div class="pl"><p class="cap">{E(by[lead]["name"])} 링크를 열어 본 곳</p>{picture}{key}</div>', TITLE=f"{q['text']} 중국에서도 열리는 것만 | 반송주의", DESC=f"{q['text']} AI 답변 {n_}편이 추천한 서비스를 중국 통신사 인터넷에서 열어 봤어요. {say}",
               H1=f"“{E(q['text'])}”", LEAD=f"<p>{E(lead_)}</p>",
