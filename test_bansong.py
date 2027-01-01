@@ -104,3 +104,16 @@ def test_counts_are_only_shown_for_the_question_named_as_the_source():
     A = [{"q": q, "t": [f"AI 답 6편 중 {n}편", "중국에서 4번 중 4번", ""]} for q, n in (("가", 4), ("가", 4), ("나", 4))]
     assert build.together(A) == ("아래 세 곳은 중국에서 4번 중 4번 열렸어요.", ["AI 답 6편 중 4편이 추천"] * 2 + [""], "")
     assert build.together(A[:2]) == ("아래 두 곳은 중국에서 4번 중 4번 열렸어요.", ["", ""], "둘 다 AI 답 6편 중 4편에 나왔어요. ")
+
+
+def test_live_look_reports_each_city_and_then_the_verdict(tmp_path):
+    """도시마다 답이 오는 대로 알려 주고, 모두 막히면 반송, 모두 열리면 도착. 밖으로는 도메인만 나간다."""
+    src = JS.replace("page:{", "city:{Beijing:'베이징'},page:{") + (build.H / "app.js").read_text(encoding="utf-8") + """
+    pace=1; const sent=[]; let code, turn_=0;
+    const rep=(n)=>[0,1,2,3].map(i=>({probe:{country:'CN',city:'Beijing',latitude:39.9,longitude:116.4},result:i<n?{status:'finished',statusCode:code}:{status:'in-progress'}})).concat({probe:{country:'KR',city:'Seoul',latitude:37,longitude:127},result:{status:'finished',statusCode:200}});
+    globalThis.fetch=async(u,o)=>{ if(o){sent.push(JSON.parse(o.body).target);turn_=0;return new Response('{"id":"1"}',{status:202});} turn_++; return new Response(JSON.stringify({status:turn_>1?'finished':'in-progress',results:rep(turn_>1?4:1)})); };
+    const out=[]; for(code of [200,null]){ const seen=[]; const r=await look('zoom.us',P=>seen.push(P.filter(p=>p.done).length)); out.push([r.v,seen,r.p[0].c]); }
+    console.log(JSON.stringify([out,sent]));"""
+    (tmp_path / "t.mjs").write_text(src, encoding="utf-8")
+    out = json.loads(subprocess.run(["node", str(tmp_path / "t.mjs")], capture_output=True, text=True, encoding="utf-8", check=True).stdout)
+    assert out == [[["ok", [1, 4], "베이징"], ["back", [1, 4], "베이징"]], ["zoom.us", "zoom.us"]]

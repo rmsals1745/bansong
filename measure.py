@@ -114,7 +114,7 @@ def main(wait=False):
         if not todo:
             return
         q = call("/limits")["rateLimit"]["measurements"]["create"]
-        batch = todo[:max(0, q["remaining"] - 25) // COST]  # 25 = 다시 재는 몫
+        batch = todo[:max(0, q["remaining"] - 120) // COST]  # 120 = 다시 재는 몫과, 같은 인터넷에서 「지금 중국에서 열어 보기」를 누를 몫
         if not batch:
             print(f"한도가 모자란다. {q['reset']}초 뒤 풀림", flush=True)
             if not wait:

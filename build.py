@@ -18,7 +18,7 @@ import measure
 H = pathlib.Path(__file__).resolve().parent
 OUT = H / "dist"
 WORD = {"back": "안 열림", "some": "가끔 열림", "ok": "열림", "unknown": "모름"}
-SAMPLE = "사진은 여기 https://photos.app.goo.gl/x1\n자료는 https://drive.google.com/file/x2\n회의는 https://zoom.us/j/333 에서 봐요"
+SAMPLE = "사진은 여기 https://photos.google.com\n자료는 https://drive.google.com\n회의는 https://zoom.us 에서 봐요"  # 누르면 정말 열리는 주소만 쓴다
 OPEN = {"icloud": "www.icloud.com/photos", "line": "line.me/ko"}  # 대신 쓸 서비스를 여는 자리. 없으면 재는 주소
 NOTE = {"icloud": "아이폰에서 만들기 쉬워요"}
 
@@ -157,11 +157,11 @@ def main():
         "icons": [{"src": f"icon-{n}.png", "sizes": f"{n}x{n}", "type": "image/png"} for n in (192, 512)],
         "share_target": {"action": "./", "method": "GET", "params": {"title": "title", "text": "text", "url": "url"}}}, ensure_ascii=False), encoding="utf-8")
 
-    data = {"s": [{"id": s["id"], "n": s["name"], "h": s["links"], "g": s["group"], "ic": logo(s["id"]), "v": V[s["id"]], "d": day(last[s["id"]]["at"]) if s["id"] in last else "",
+    data = {"s": [{"id": s["id"], "n": s["name"], "h": s["links"], "b": s["probe"], "g": s["group"], "ic": logo(s["id"]), "v": V[s["id"]], "d": day(last[s["id"]]["at"]) if s["id"] in last else "",
                    "p": [dict(zip("xy", place(p["lat"], p["lng"])), c=city.get(p["city"], p["city"]), ok=p["ok"]) for p in cn(s["id"])] if V[s["id"]] != "unknown" else []} for s in S],
             "alt": alt, "how": HOW, "first": FIRST, "qs": [], "city": city, "w": week, "u": {k: [q["url"], q["text"]] for k, q in G["questions"].items()}}
     t = (H / "template.html").read_text(encoding="utf-8")
-    key = '<p class="key"><b class="back">빨강</b> 안 열림 <b class="ok">초록</b> 열림 <b class="some">황토</b> 갈림</p>'
+    key = '<p class="key"><b class="back">빨강</b> 안 열림 <b class="ok">초록</b> 열림 <b class="some">황토</b> 가끔 열림</p>'
     picture = '<div class="map"><svg viewBox="0 0 390 345" role="img" aria-label="서울에서 중국 도시들로 편지가 날아가는 지도">' + (H / "data/map.svg.txt").read_text(encoding="utf-8") + '<g id="ways"></g><g id="pins"></g><g id="let"></g></svg></div>'
     fixed = {"WEEK": week, "WHEN": day(max(r["at"] for r in last.values())), "APP": (H / "app.js").read_text(encoding="utf-8")}
     idx = "" if site else "index.html"
@@ -191,7 +191,7 @@ def main():
 
     qlist = lambda r, now="": '<div class="qs">' + fold([asked_row(r, k, q) for k, q in sorted(G["questions"].items(), key=lambda x: -ask[x[0]]) if k != now], 4, "질문") + "</div>"
     warn = f"중국에서 막힌다고 알려 준 답은 {F['warn']}편이에요." if F["warn"] else "중국에서 막힌다고 알려 준 답은 없어요."
-    fact = lambda r: (f'<section class="fact"><h2>AI는 중국에서 안 열리는 서비스도 자주 권해요</h2><p>AI 답 {F["answers"]}편 중 {F["hit"]}편이 중국에서 안 열리는 서비스를 권했어요. {warn}</p><p>링크를 주고받는 서비스를 물은 질문 {len(G["questions"])}개의 답을 중국에서 열어 본 기록과 맞춰 봤어요.</p>{qlist(r)}'
+    fact = lambda r: (f'<section class="fact"><h2>AI는 중국에서 안 열리는 서비스도 자주 권해요</h2><p>AI 답 {F["answers"]}편 중 {F["hit"]}편이 그랬어요. {warn}</p><p>링크를 주고받는 서비스를 물은 질문 {len(G["questions"])}개의 답을 중국에서 열어 본 기록과 맞춰 봤어요.</p>{qlist(r)}'
                       f'{srcs(G["questions"])}</section>')
     group = lambda v: "".join(f'<li><a href="s/{s["id"]}/{idx}">{stamp(s["id"], "./")}{E(s["name"])}</a></li>' for s in S if V[s["id"]] == v)
     index = '<section class="idx" id="all"><h2>재 보는 서비스 ' + str(len(S)) + "개</h2><p>여기 없는 주소도 메시지에 넣으면 그 자리에서 열어 봐요.</p>" + "".join(f'<details{" open" if v == "some" else ""}><summary>{n} {sum(x == v for x in V.values())}개</summary><ul>{group(v)}</ul></details>' for v, n in (("back", "안 열림"), ("some", "가끔 열림"), ("ok", "열림"), ("unknown", "모름")) if group(v)) + "</section>"
@@ -208,20 +208,20 @@ def main():
     scene = (f'<section class="sc" id="sc"><div class="pc"><div class="in"><p class="to">AI에게 물었어요</p><p class="hand" id="sq">{E(q0["t"])}</p>'
              f'<div class="ss" id="ss">' + "".join(f'<a href="s/{i}/{idx}"><span class="sp">{stamp(i, "./")}</span><span class="ln {V[i]}">{E(by[i]["name"])}</span></a>' for i, _ in q0["c"]) + '</div></div></div>'
              f'<div class="res"><h2 id="sr">AI가 권한 {tot}번 중 {bk}번은 중국에서 안 열리는 곳이에요</h2><p class="dim" id="sn">{counted(q0)}<br>출처: <a href="{q0["u"]}">GenRank.com의 이 질문</a>, {week}</p></div>'
-             f'<div class="two"><button class="b2" type="button" id="nq">다른 질문</button><a class="b1" href="#f">내 메시지 검사하기</a></div><div class="mk">{picture}{key}</div></section>')
+             f'<div class="two"><button class="b2" type="button" id="nq">다른 질문</button><a class="b1" href="#f">내 메시지 검사하기</a></div><div class="mk">{picture}{key.replace("가끔 열림", "둘 다 있음")}</div></section>')
     ex = [i for i in ("gphotos", "gdrive", "zoom")]
     n = sum(V[i] in ("back", "some") for i in ex)
     swap = lambda i: alt.get(by[i]["group"], [{}])[0]
     src_ = lambda k: f' 출처: <a href="{G["questions"][k]["url"]}">GenRank.com의 이 질문</a>, {week}' if k else ""
     first = "".join(row(i, "./", count(i)) + (f'<li class="how"><p>{josa(E(by[swap(i)["id"]]["name"]), "으로", "로")} 보내세요. {E(together([swap(i)])[1][0].splitlines()[0])}.{src_(swap(i)["q"])}</p></li>' if V[i] in ("back", "some") and swap(i) else "") for i in ex)
     data["qs"] = QS
-    write("", "home", [], TITLE="반송주의: 이 링크, 중국에 있는 사람도 열 수 있을까요?", DESC="중국에 있는 사람에게 메시지를 보내기 전에 붙여넣으세요. 구글 드라이브, 유튜브, 줌 링크가 중국 통신사 인터넷에서 열리는지 직접 재서 알려 주고, 바꿔 보낼 메시지를 만들어 줍니다.",
-          H1="이 링크, 중국에 있는 사람도 열 수 있을까요?", LEAD='<p id="lead">메시지를 붙여넣으면 안 열릴 링크를 찾아 바꿔 드려요.</p><a class="news" id="news" href="#bx" hidden></a>',
+    write("", "home", [], TITLE="반송주의: 이 링크, 중국에 있는 사람도 열 수 있을까요?", DESC="중국에 있는 사람에게 메시지를 보내기 전에 붙여넣으세요. 구글 드라이브, 유튜브, 줌 링크가 지금 중국 통신사 인터넷에서 열리는지 그 자리에서 열어 보고, 바꿔 보낼 메시지를 만들어 줍니다.",
+          H1="이 링크, 중국에 있는 사람도 열 수 있을까요?", LEAD='<p id="lead">메시지를 붙여넣으면 지금 중국에서 링크를 열어 봐요.</p><a class="news" id="news" href="#bx" hidden></a>',
           TOP='<i id="f"></i><form><div class="pc"><div class="in"><div class="st" id="st"></div><div id="msg" hidden></div>'
               f'<textarea aria-label="보낼 메시지" placeholder="보내려던 메시지를 여기에 붙여넣으세요" spellcheck="false">{E(SAMPLE)}</textarea><p class="ad"><span id="ex">받는 곳 중국</span><button class="b3" type="button" id="edit" hidden>직접 고치기</button></p></div></div>'
-              f'<div class="toast" role="status" id="to">바꿀 링크 {n}개</div><div class="two"><button class="b2" type="button" id="paste">붙여넣기</button><button class="b1">안 열릴 링크 찾기</button></div>'
-              '<p class="hint">붙여넣은 글은 이 기기에서만 읽어요. 처음 보는 주소는 사이트 이름만 측정 서버로 보내요.</p></form>',
-          BODY=f'<section class="paper" id="pa"><h2>바꿀 링크 {n}개</h2><ul class="rows">{first}</ul></section><section class="box"><h2>내 편지함</h2><ul id="bx"><li>자주 보내는 링크를 넣어 두면, 다음에 왔을 때 바뀐 것을 알려 줘요.</li></ul><button class="b2" type="button" id="cal" hidden>매주 다시 확인하게 달력에 넣기</button></section><div class="ask"><h2>AI가 권한 곳은 중국에서 열릴까요?</h2></div>{scene}{fact("./")}{index}')
+              f'<div class="toast" role="status" id="to">{day(max(last[i]["at"] for i in ex))}에는 링크 {n}개가 안 열렸어요</div><div class="two"><button class="b2" type="button" id="paste">붙여넣기</button><button class="b1">지금 중국에서 열어 보기</button></div>'
+              '<p class="hint">붙여넣은 글은 이 기기에서만 읽어요. 링크는 사이트 이름만 중국 측정 서버로 보내요.</p></form>',
+          BODY=f'<section class="lv" id="lv" hidden>{picture.replace(chr(34) + "ways", chr(34) + "lways").replace(chr(34) + "pins", chr(34) + "lpins").replace(chr(34) + "let" + chr(34), chr(34) + "llet" + chr(34))}<ul id="lr"></ul>{key.replace("가끔 열림", "둘 다 있음")}</section><section class="paper" id="pa"><h2>이렇게 바꾸세요</h2><ul class="rows">{first}</ul></section><section class="box"><h2>내 편지함</h2><ul id="bx"><li>자주 보내는 링크를 넣어 두면, 다음에 왔을 때 바뀐 것을 알려 줘요.</li></ul><button class="b2" type="button" id="cal" hidden>매주 다시 확인하게 달력에 넣기</button></section><div class="ask"><h2>AI가 권한 곳은 중국에서 열릴까요?</h2></div>{scene}{fact("./")}{index}')
 
     data["qs"] = []
     head = {"back": "링크는 중국에서 안 열려요", "some": "링크, 중국에서 안 열리는 곳도 있어요", "ok": "링크는 중국에서도 열려요", "unknown": "링크는 아직 몰라요"}

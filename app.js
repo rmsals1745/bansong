@@ -28,22 +28,22 @@ function links(text) {
 /* 목록에 없는 주소는 그 자리에서 중국 통신사 인터넷으로 열어 본다. 도메인만 보내고 뒤쪽 주소는 보내지 않는다 */
 const API = 'https://api.globalping.io/v1/measurements', wait = (t) => new Promise((k) => setTimeout(k, t));
 const place = (p) => { const m = (a) => Math.log(Math.tan(Math.PI / 4 + a * Math.PI / 360)), c = 390 / (28.5 * Math.PI / 180); return { x: Math.max(8, (p.longitude - 103) * Math.PI / 180 * c), y: Math.max(14, Math.min(345, (m(42.5) - m(p.latitude)) * c)) }; };
-async function look(host) {
-  const key = 'look:' + host + today(); try { const c = JSON.parse(sessionStorage.getItem(key)); if (c) return c; } catch {}
+let pace = 600;   // 답이 왔는지 묻는 사이(밀리초)
+async function look(host, tell) {   // tell: 도시마다 답이 오는 대로 알려 준다
   let r;
   try {
-    r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'http', target: host, locations: [{ country: 'CN', limit: 4, tags: ['eyeball-network'] }, { country: 'KR', limit: 1, tags: ['eyeball-network'] }], measurementOptions: { protocol: 'HTTPS', request: { method: 'HEAD', path: '/' } } }) });
+    r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'http', target: host, inProgressUpdates: true, locations: [{ country: 'CN', limit: 4, tags: ['eyeball-network'] }, { country: 'KR', limit: 1, tags: ['eyeball-network'] }], measurementOptions: { protocol: 'HTTPS', request: { method: 'HEAD', path: '/' } } }) });
   } catch { throw new Error('재는 곳에 닿지 못했어요. 인터넷을 확인하고 다시 눌러 주세요'); }
   if (r.status === 429) throw new Error(`한 시간에 열어 볼 수 있는 만큼 다 썼어요. ${Math.ceil((+r.headers.get('X-RateLimit-Reset') || 3600) / 60)}분 뒤에 다시 해 주세요`);
   if (!r.ok) throw new Error('밖에서 열 수 없는 주소라 재지 못했어요');
   const { id } = await r.json();
-  for (let i = 0; i < 25; i++) {
-    await wait(1200);
+  for (let i = 0; i < 50; i++) {
+    await wait(pace);
     let d; try { d = await (await fetch(API + '/' + id)).json(); } catch { continue; }
+    if (tell) tell(d.results.filter((x) => x.probe.country === 'CN').map((x) => ({ c: D.city[x.probe.city] || x.probe.city, ...place(x.probe), done: x.result.status !== 'in-progress', ok: !!x.result.statusCode && ![403, 451].includes(x.result.statusCode) })));
     if (d.status === 'in-progress') continue;
     const P = d.results.map((x) => ({ kr: x.probe.country === 'KR', c: D.city[x.probe.city] || x.probe.city, ...place(x.probe), code: x.result.statusCode, ok: !!x.result.statusCode && ![403, 451].includes(x.result.statusCode) })), p = P.filter((x) => !x.kr), n = p.filter((x) => x.ok).length;
-    const cut = P.some((x) => x.kr && x.code) && !p.some((x) => x.code), v = p.length < 3 || !(cut || P.some((x) => x.kr && x.ok)) ? 'unknown' : n === p.length ? 'ok' : n / p.length <= .25 ? 'back' : 'some', out = { v, p };
-    try { sessionStorage.setItem(key, JSON.stringify(out)); } catch {}
+    const cut = P.some((x) => x.kr && x.code) && !p.some((x) => x.code), v = p.length < 3 || !(cut || P.some((x) => x.kr && x.ok)) ? 'unknown' : n / p.length >= .85 ? 'ok' : n / p.length <= .25 ? 'back' : 'some', out = { v, p };
     return out;
   }
   throw new Error('30초를 기다렸는데 답이 없어요. 다시 눌러 주세요');
@@ -97,7 +97,8 @@ const post = (it) => fly(route(it));
 let text = '', items = [], turn = 0, cutOne = false;
 const icon = (it) => { const w = el('span', null, 'stamp'), s = it.s; if (s && s.ic) { const i = el('img'); i.src = R + 'logos/' + s.id + '.webp'; i.alt = ''; i.width = i.height = 34; w.append(i); } else w.append(el('i', (s ? s.n : it.host)[0].toUpperCase())); w.setAttribute('aria-hidden', 'true'); return w; };
 const nm = (it) => it.s ? it.s.n : it.host, bad = (it) => it.v === 'back' || it.v === 'some', opens = (p) => p.filter((x) => x.ok).length;
-const when = (it) => { const C = [...new Set(it.p.map((x) => x.c))]; return `${it.kind === 'live' ? '방금' : it.s.d}, ${C[0]}${C.length > 1 ? ` 등 ${C.length}곳` : ''}`; };
+const told = () => items.some(bad) && !items.some((x) => x.now || x.tried || x.kind === 'live') ? items.find(bad).s.d : '';   // 기록만 보여 줄 때 상태 글이 말하는 날짜. 같은 날짜는 줄에서 뺀다
+const when = (it) => { const C = [...new Set(it.p.map((x) => x.c))], d = it.kind === 'live' || it.now ? '방금' : it.s.d; return `${d === told() ? '' : d + ', '}${C[0]}${C.length > 1 ? ` 등 ${C.length}곳` : ''}`; };
 function why(it, calm) {   // calm: 모두 열릴 때. 결과는 도착 소인이 말하니 언제 어디서 쟀는지만 적는다
   if (it.err) return it.err;
   if (it.v === 'wait') return '지금 중국 네 곳에서 열어 보고 있어요';
@@ -105,7 +106,7 @@ function why(it, calm) {   // calm: 모두 열릴 때. 결과는 도착 소인�
   if (it.v === 'unknown') return '한국에서도 안 열려서 판단하지 못했어요';
   const o = opens(it.p), n = it.p.length;
   if (o && o < n) return `중국에서 ${n}번 중 ${o}번 열림\n${when(it)}`;
-  return `${when(it)}에서 ${calm ? '열어 봄' : `${n}번 ${o ? '열림' : '안 열림'}`}`;
+  return `${when(it)}에서 ${calm ? '열어 봄' : o ? `${n}번 모두 열림` : `${n}번 열어 봄`}`;   // 안 열렸다는 말은 소인과 빨간 줄이 한다
 }
 /* 대신 쓸 서비스에 똑같은 값은 목록 위에 한 번만 적는다 → [위에 적을 글, 줄마다 남길 글]. t = [AI 답 수, 열어 본 수, 덧붙일 말]. build.py 의 together 와 같다 */
 function together(A) {
@@ -122,7 +123,7 @@ function sync() {
 function typed() {
   const n = items.length, was = cutOne; ++turn; cutOne = false; items = items.filter((x) => x.v !== 'wait'); const same = sync();
   if (items.length !== n || was) draw(); if (!text.trim() || !links(text).length) { stop(); return; }
-  closing(); if (!same) { main_(true); say('아직 확인 안 한 링크가 있어요', '「안 열릴 링크 찾기」를 눌러 주세요'); }
+  closing(); if (!same) { main_(true); say('아직 안 열어 본 링크가 있어요'); }
 }
 /* 링크를 메시지에서 뺀다. write 면 뺀 자리에 커서를 두고 바로 적게 한다 */
 function cutLink(it, write) {
@@ -150,7 +151,7 @@ function fixer(it) {
   inp.oninput = async () => {
     const n = links(inp.value)[0]; if (!n) { out.textContent = inp.value.trim() ? '주소를 못 찾았어요' : ''; return; }
     if (n.kind === 'short' && n.host === 'naver.me' && alts.some((a) => a.id === 'mybox')) { n.s = by('mybox'); n.kind = 'known'; }
-    if (n.kind === 'live') out.textContent = '중국 네 곳에서 열어 보고 있어요'; await judge(n); if (!inp.isConnected) return;
+    await judge2(n, out); if (!inp.isConnected || links(inp.value)[0]?.u !== n.u) return;
     if (n.v !== 'ok') { out.textContent = n.err || (bad(n) ? `${nm(n)}도 중국에서 안 열리는 곳이 있어요. 다른 링크를 넣어 주세요` : why(n)); return; }
     sync(); if (!items.includes(it)) { typed(); return; } text = text.replace(it.u, n.u); $('textarea').value = text; edit(false); Object.assign(it, { s: n.s, err: '', ...n }); draw(); closing(); $('#st').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
   };
@@ -158,14 +159,74 @@ function fixer(it) {
   if (src) box.append(src); box.append(lab, inp, out); if (!first) d.append(...tip); d.append(ft); return d;   // 출처는 고르는 목록 바로 아래에 둔다. 칸 밑에 두면 칸 설명처럼 읽힌다
 }
 async function judge(it) {
-  if (it.kind === 'known') { it.v = it.s.v; it.p = it.s.p; }
+  if (it.kind === 'known' && !it.now) { it.v = it.s.v; it.p = it.s.p; }
   else if (it.kind === 'short' || it.kind === 'over') { it.v = 'unknown'; it.p = []; }
   else try { Object.assign(it, await look(it.host)); } catch (e) { it.v = 'unknown'; it.p = []; it.err = e.message; }
+}
+/* 바꿔 넣은 새 링크: 기록에서 열리던 곳이면 지금도 열리는지 그 자리에서 한 번 더 연다. 못 열어 보면 기록을 쓴다 */
+async function judge2(n, out) {
+  if (n.kind === 'known' && n.s.v !== 'ok') return judge(n);
+  if (n.kind === 'known' || n.kind === 'live') out.textContent = '중국 네 곳에서 열어 보고 있어요';
+  if (n.kind !== 'known') return judge(n);
+  try { const r = await look(n.s.b); if (r.v !== 'unknown') { Object.assign(n, r, { now: true }); return; } } catch {} await judge(n);
+}
+/* 지금 중국에서 열어 보기: 링크마다 편지를 중국 네 곳으로 보내고, 도시마다 답이 오는 대로 도착과 반송을 적는다. 답이 없는 편지는 몇 초째인지 세다가 서울로 돌아온다 */
+let raf2;
+async function live() {
+  const my = ++turn, L = [], box = $('#lv'), was = new Map(); done = true;
+  for (const it of items) if (it.kind === 'known' || it.kind === 'live') { const t = it.s ? it.s.b : it.host, same = L.find((x) => x.t === t); if (same) same.its.push(it); else if (L.length < 8) L.push({ t, its: [it], P: [] }); }
+  if (!L.length) { closing(); return; }
+  for (const l of L) for (const it of l.its) { was.set(it, { v: it.v, p: it.p }); it.v = 'wait'; }
+  $('#pa').hidden = true; box.hidden = false; edit(false); main_('fly'); paint(); say('지금 중국에서 열어 보는 중'); const t0 = performance.now(), sky = heaven(L, t0);
+  const rows = () => $('#lr').replaceChildren(...L.map((l) => {   // 도시마다 찍힌 도장은 지도가 말한다. 여기는 링크마다 한 줄로 모은다
+    const r = el('li'), P = l.P, n = P.filter((x) => x.done).length, o = P.filter((x) => x.ok).length, sec = Math.round((performance.now() - t0) / 1000), end = P.length && n === P.length;
+    r.append(icon(l.its[0]), el('b', nm(l.its[0])), l.err ? el('span', '못 열어 봄', 'dim') : !end ? el('span', sec > 3 && P.length ? `${P.length - n}곳에서 ${sec}초째 답 없음` : '보내는 중', 'dim') : el('span', o === n ? `${n}번 모두 도착` : o ? `${n}번 중 ${o}번 도착` : `${n}번 모두 반송`, o === n ? 'ok' : o ? 'some' : 'back')); return r;
+  }));
+  rows(); box.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'end' }); const tick = setInterval(() => my === turn ? rows() : clearInterval(tick), 500);
+  let miss = '';
+  await Promise.all(L.map(async (l) => {
+    try { const r = await look(l.t, (P) => { l.P = P; }); if (my !== turn) return; if (r.v === 'unknown' && was.get(l.its[0]).v !== 'wait') throw new Error('한국에서도 답이 없어 판단하지 못했어요'); for (const it of l.its) Object.assign(it, r, { now: true }); }
+    catch (e) { if (my !== turn) return; l.err = miss = e.message; for (const it of l.its) { const w = was.get(it); Object.assign(it, w.v === 'wait' ? { v: 'unknown', p: [], err: e.message } : w, { tried: true }); } }
+    paint(); rows();
+  }));
+  clearInterval(tick); if (my !== turn) return; await sky; if (my !== turn) return; rows(); draw(); closing();
+  if (miss && items.some((x) => x.tried && x.kind === 'known')) say('지금은 다 열어 보지 못했어요', miss + '. 마지막으로 잰 기록을 보여 드려요');
+}
+/* 지도 위의 편지. 답이 올 때까지 도시 곁에 떠 있다가 로고를 가리지 않게 편지 위(북쪽 도시는 아래)에 도장이 찍힌다. 안 열린 편지는 서울로 돌아와 아래 지도처럼 바다에 서비스별로 모인다 */
+function heaven(L, t0) {
+  cancelAnimationFrame(raf2); const [W, N, B] = ['#lways', '#lpins', '#llet'].map((q) => $(q)), F = [], C = []; for (const x of [W, N, B]) x.replaceChildren(); B.after(N); let names = false; const home_ = [], k_ = L.length > 3 ? .8 : 1, cap = sv('text', { x: 382, y: 184, 'text-anchor': 'end', visibility: 'hidden' }, '돌아온 편지');
+  N.append(sv('circle', { class: 'pin', cx: sx, cy: sy, r: 6 }), sv('text', { x: sx + 10, y: sy + 24 }, '서울'), cap);
+  return new Promise((fin) => {
+    const step = (now) => {
+      L.forEach((l, i) => l.P.forEach((p, j) => {
+        let f = F.find((q) => q.l === l && q.j === j);
+        if (!f) { let c = C.find((q) => q.c === p.c); if (!c) { c = { c: p.c, x: p.x, y: p.y, S: [] }; C.push(c); bend(C); c.w = sv('path', { class: 'way', d: (() => { const k = ctl(c); return `M${sx} ${sy}Q${k[0]} ${k[1]} ${c.x} ${c.y}`; })() }); c.k = sv('circle', { class: 'pin', cx: c.x, cy: c.y, r: 6 }); W.append(c.w); N.append(c.k); names = true; }
+          const g = letter(l.its[0].s ? l.its[0].s.id : null); if (!l.its[0].s) g.append(sv('text', { class: 'ini', x: 0, y: 6, 'text-anchor': 'middle' }, l.t[0].toUpperCase())); f = { l, j, c, g, at: now + (still ? 0 : F.length * 90), n: c.S.length }; c.S.push(f); F.push(f); B.append(g); }
+        if (p.done && !f.end) { f.end = Math.max(now, f.at + (still ? 1 : 1300)); f.ok = p.ok; if (!p.ok) { if (!home_.includes(l)) home_.push(l); f.h = F.filter((q) => q.l === l && q !== f && q.h != null).length; } }
+        if (f.end && !f.mark && now >= f.end) {   // 답이 온 도시에서 편지에 도장을 찍는다
+          const m = sv('g', { class: 'hit', color: p.ok ? '#17703a' : '#c22f1f' }); f.mark = sv('g', { transform: `translate(0 ${f.c.y < 100 ? 30 : -30})` }); m.append(sv('circle', { r: 23, fill: '#fffdf4', stroke: 'currentColor', 'stroke-width': 2.6 }), sv('text', { class: 'pmt', x: 0, y: 7, 'text-anchor': 'middle' }, p.ok ? '도착' : '반송')); f.mark.append(m); f.g.append(f.mark); f.g.setAttribute('data-in', p.ok); f.g.querySelector('rect').setAttribute('stroke', p.ok ? '#17703a' : '#c22f1f'); f.g.querySelector('rect').setAttribute('stroke-width', 2.6); }
+      }));
+      if (names) { names = false; N.querySelectorAll('.nm').forEach((e) => e.remove()); const put = []; for (const c of C) { const n = put.find((q) => Math.abs(q.y - c.y) < 22 && Math.abs(q.x - c.x) < 80); if (n) { n.t.textContent += '·' + c.c; continue; } const left = c.x > 60 + c.c.length * 7; c.t = sv('text', { class: 'nm', x: c.x + (left ? -12 : 12), y: c.y + 6, 'text-anchor': left ? 'end' : 'start' }, c.c); N.append(c.t); put.push(c); } }
+      let run = L.some((l) => !l.err && (!l.P.length || l.P.some((p) => !p.done)));
+      for (const f of F) {
+        const T = still ? 1 : 1300, a = Math.min(1, Math.max(0, (now - f.at) / T)), b = f.end && !f.ok ? Math.min(1, Math.max(0, (now - f.end - (still ? 0 : 800)) / T)) : 0, t = b ? 1 - b : a, e = t * t * (3 - 2 * t), [x, y] = at(f.c, e), home = b >= 1, hov = a >= 1 && !b, stay = f.c.S.filter((q) => !q.left), half = (stay.length - 1) * 22 * k_, want = Math.max(25 + half, Math.min(365 - half, f.c.x)) - f.c.x - half + stay.indexOf(f) * 44 * k_, gone = F.length > 12 && f.end && f.ok && now >= f.end + 900, dy = (f.c.y < 100 ? -26 : 26) + (f.end && now > f.end ? 0 : Math.sin(now / 260 + f.n) * 3);
+        if (b) f.left = true; f.o = f.o == null || still ? want : f.o + (want - f.o) * .15;
+        const n = home_.indexOf(f.l), d = f.end && !f.ok ? Math.min(1, Math.max(0, (now - f.end - (still ? 0 : 800) - T) / (still ? 1 : 350))) : 0, [hx, hy] = home ? [304 + n % 2 * 50 + f.h * 2, 212 + Math.floor(n / 2) * (home_.length > 4 ? 42 : 74) - f.h * 2] : [x, y];
+        if (home && f.mark) { cap.removeAttribute('visibility'); if (f.h < f.l.top || home_.length > 4) f.mark.setAttribute('visibility', 'hidden'); else { f.l.top = f.h; f.mark.setAttribute('transform', 'translate(0 30)'); } }   // 서비스마다 맨 위 편지에만 반송 도장을 남긴다
+        f.g.setAttribute('transform', `translate(${home ? x + (hx - x) * d : hov ? x + f.o : x} ${home ? y + (hy - y) * d : y - (hov ? dy : 0)}) rotate(${home || (f.end && now > f.end && !b) ? 0 : Math.sin(now / 180 + f.n) * 5}) scale(${home ? .92 : k_})`);
+        f.g.setAttribute('opacity', gone ? 0 : 1); f.seen = f.end && now >= f.end; if (a < 1 || (f.end && (f.ok ? now < f.end + (still ? 1 : 950) : d < 1))) run = true;
+      }
+      for (const c of C) { const S = c.S.filter((f) => f.seen); if (!S.length || S.length < c.S.length) continue; const o = S.filter((f) => f.ok).length, v = o === S.length ? 'g' : !o ? 'r' : 'a'; c.k.setAttribute('class', 'pin ' + v); c.w.setAttribute('class', 'way ' + v); }
+      if (run && performance.now() - t0 < 40000) raf2 = requestAnimationFrame(step); else fin();
+    };
+    raf2 = requestAnimationFrame(step); document.addEventListener('visibilitychange', () => document.hidden && fin(), { once: true });
+  });
 }
 function closing() {
   done = true; $('#pa').classList.remove('fly'); main_(); paint();
   const b = items.filter(bad), w = items.filter((x) => x.v === 'wait'), u = items.filter((x) => x.v === 'unknown');
   if (w.length) say('처음 보는 주소를 열어 보는 중', w.map(nm).join(', ') + '. 10초쯤 걸려요');
+  else if (told()) say(`${told()}에는 링크 ${b.length}개가 안 열렸어요`);   // 기록만 본 것이니 언제 잰 것인지 밝힌다
   else if (b.length) say(`바꿀 링크 ${b.length}개`);   // 안 열린다는 말은 빨간 줄이 한다
   else if (u.length) say('아직 모르는 링크가 있어요', u.map(nm).join(', '));
   else if (cutOne) say('앞뒤 말을 읽어 보세요', '뺀 링크를 가리키던 말이 남아 있을 수 있어요');
@@ -182,11 +243,12 @@ function draw() {
   const calm = items.every((x) => x.v === 'ok'), once = calm && shown.length > 1 && shown.every((x) => opens(x.p) === x.p.length && when(x) === when(shown[0])) ? when(shown[0]) : '';   // 잰 날짜와 곳이 모두 같으면 목록 아래에 한 번만 적는다
   const twin = items.some((x, i) => x.s && items.findIndex((y) => y.s === x.s) < i);   // 같은 서비스가 둘이면 모든 줄에 주소를 적어 가린다
   for (const it of shown) {
-    const li = el('li'), r = el(bad(it) ? 'summary' : 'div', null, 'rw'), t = el('span', nm(it)), sub = ((twin ? (bad(it) ? [it] : items.filter((x) => x === it || same(x, it))).map(url).join('') : '') + (once ? '' : why(it, calm))).trim(); if (sub) t.append(el('small', sub)); r.append(icon(it), t); if (it.v === 'unknown' || it.v === 'wait') r.append(el('b', WORD[it.v], 'v ' + it.v));
-    if (bad(it)) { const d = el('details'); d.open = first; first = false; it.d = d; d.ontoggle = () => { if (d.open) for (const x of items) if (x.d && x.d !== d) x.d.open = false; }; d.append(r, fixer(it)); li.append(d); } else { li.append(r); if (it.kind === 'short') { const a = el('button', '긴 주소로 바꿔 적기', 'b3'); a.type = 'button'; a.onclick = () => $('#edit').click(); li.append(a); } if (it.err && it.kind !== 'over') { const a = el('button', '다시 보내 보기', 'b3'); a.type = 'button'; a.onclick = () => go(); li.append(a); } }
+    const li = el('li'), r = el(bad(it) ? 'summary' : 'div', null, 'rw'), t = el('span', nm(it)), sub = ((twin ? (bad(it) ? [it] : items.filter((x) => x === it || same(x, it))).map(url).join('') : '') + (once || (bad(it) && it.now) ? '' : why(it, calm))).trim();   // 방금 잰 안 열리는 링크는 위 표가 결과를 말한다
+    if (sub) t.append(el('small', sub)); r.append(icon(it), t); if (it.v === 'unknown' || it.v === 'wait') r.append(el('b', WORD[it.v], 'v ' + it.v));
+    if (bad(it)) { const d = el('details'); d.open = first; first = false; it.d = d; d.name = 'fix'; d.append(r, fixer(it)); li.append(d); } else { li.append(r); if (it.kind === 'short') { const a = el('button', '긴 주소로 바꿔 적기', 'b3'); a.type = 'button'; a.onclick = () => $('#edit').click(); li.append(a); } if (it.err && it.kind !== 'over') { const a = el('button', '다시 보내 보기', 'b3'); a.type = 'button'; a.onclick = () => go(); li.append(a); } }
     ul.append(li);
   }
-  if (b.length) k.push(el('h2', `바꿀 링크 ${b.length}개`));   // 바꾸는 카드에 제목을 둔다. 붙여넣기 단추 위에 두면 단추와 따로 논다
+  if (b.length) k.push(el('h2', '이렇게 바꾸세요'));   // 바꾸는 카드에 제목을 둔다. 개수는 상태 글과 소인이 말하니 할 일만 적는다. 붙여넣기 단추 위에 두면 단추와 따로 논다
   k.push(ul); if (!w && items.some((x) => x.p.length)) k.push(el('p', (once ? '서비스 주소를 ' + once + '에서 열어 봤어요. ' : '') + '보낼 링크까지 열어 보지는 않았어요. 공유 설정이나 받는 사람 인터넷에 따라 다를 수 있어요.', 'dim'));
   if (cutOne) { const e = el('button', '앞뒤 말 고치기', 'b3'); e.type = 'button'; e.onclick = () => $('#edit').click(); k.push(e); }
   const acts = el('div', null, 'acts');   // 글 복사는 엽서 아래 큰 단추 하나뿐이다
@@ -212,17 +274,18 @@ function edit(on) { $('#ex').textContent = text === sample ? '예시 메시지�
 /* 가장 큰 단추는 지금 할 일 하나: 고치는 중이면 열어 보기, 바꿀 것이 있으면 바꿀 링크 보기, 다 열리거나 링크가 없으면 글 복사 */
 function main_(typing) {
   const now = $('textarea').value, b = $('form .two').lastElementChild, p = $('#paste'), none = !now.trim(), away = typing === 'fly';
-  const act = none || away ? '' : !links(now).length ? 'copy' : typing || !items.length || items.some((x) => x.v === 'wait') ? '' : items.some(bad) ? 'fix' : items.every((x) => x.v === 'ok') ? 'copy' : '';
-  b.textContent = { fix: '바꿀 링크 보기', copy: '글 복사' }[act] || '안 열릴 링크 찾기'; b.dataset.act = act; b.disabled = none || away; b.className = none || away ? 'b2' : 'b1'; p.className = none ? 'b1' : 'b2';
+  const fresh = !items.some((x) => x.now || x.tried) && items.some((x) => x.kind === 'known' || x.kind === 'live'), act = none || away ? '' : !links(now).length ? 'copy' : !typing && items.length && !items.some((x) => x.v === 'wait') && fresh ? 'live' : typing || !items.length || items.some((x) => x.v === 'wait') ? '' : items.some(bad) ? 'fix' : items.every((x) => x.v === 'ok') ? 'copy' : '';
+  b.textContent = { live: '지금 중국에서 열어 보기', fix: '바꿀 링크 보기', copy: '글 복사' }[act] || '지금 중국에서 열어 보기'; b.dataset.act = act; b.disabled = none || away; b.className = none || away ? 'b2' : 'b1'; p.className = none ? 'b1' : 'b2';
 }
 function stop() { done = false; $('#st').replaceChildren(); $('#pa').classList.remove('fly'); main_(true); if (text.trim()) say('링크가 없으니 그대로 보내도 돼요'); else $('#to').replaceChildren(); }   // 빈 엽서의 안내글과 「붙여넣기」 단추가 이미 말한다
 function idle() { edit(true); stop(); }
-async function go() {
-  const my = ++turn; cutOne = false; done = false; text = $('textarea').value; items = links(text);
+async function go(now) {   // now: 넣은 글은 기록을 보지 않고 바로 중국에서 연다. 예시는 마지막 기록을 먼저 보여 준다
+  const my = ++turn; $('#lv').hidden = true; cutOne = false; done = false; text = $('textarea').value; items = links(text);
   const far = [...new Set(items.filter((x) => x.kind === 'live').map((x) => x.host))].slice(8);   // 그 자리에서 재는 주소는 한 번에 여덟 곳까지. 넘은 것은 빼지 않고 안 쟀다고 말한다
   for (const it of items) if (it.kind === 'live' && far.includes(it.host)) { it.kind = 'over'; it.err = '처음 보는 주소는 한 번에 여덟 곳까지만 열어 봐요. 이 링크는 따로 넣어 주세요'; }
   if (!items.length) { draw(); idle(); return; }
   for (const it of items) if (it.kind === 'live') { it.v = 'wait'; it.p = []; } else await judge(it);
+  if (now) { draw(); live(); return; }
   draw(); edit(false); main_('fly'); $('#pa').classList.add('fly'); say(`링크 ${items.length}개 확인 중`); const w = items.filter((x) => x.v === 'wait');
   await wait(still ? 0 : 1100); if (my !== turn) return; closing();
   if (w.length) { await Promise.all(w.map(judge)); if (my !== turn) return; draw(); closing(); }
@@ -240,7 +303,7 @@ function box() {
     li.append(pks(Object.keys(r.v).filter(by), r.v), el('p', day(r.at) + '에 넣음'));
     li.append(x); return li;
   }) : [el('li', '자주 보내는 링크를 넣어 두면, 다음에 왔을 때 바뀐 것을 알려 줘요.')]));
-  const n = [...new Set(B.flatMap(changed))]; $('#news').hidden = !n.length; $('#lead').hidden = n.length > 0; $('#news').textContent = `편지함에 넣은 서비스 ${n.length}개의 결과가 바뀌었어요`;
+  const n = [...new Set(B.flatMap(changed))]; $('#news').hidden = !n.length; $('#lead').hidden = n.length > 0; $('#news').textContent = `편지함 결과 ${n.length}개가 바뀌었어요`;
 }
 function calendar() {
   const d = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10).replace(/-/g, ''), t = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//bansong//ko', 'BEGIN:VEVENT', 'UID:bansong-' + Date.now(), 'DTSTAMP:' + d + 'T000000Z', 'DTSTART:' + d + 'T000000Z', 'DURATION:PT10M', 'RRULE:FREQ=WEEKLY', 'SUMMARY:중국에 보내는 링크 다시 확인', 'URL:' + location.href.split(/[?#]/)[0], 'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:중국에 보내는 링크 다시 확인', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
@@ -260,9 +323,9 @@ function scene(q) {
     const s = by(id), b = el('button'), w = el('span', null, 'sp'), m = postmark({ v: s.v }); b.type = 'button'; b.setAttribute('aria-label', `${{ back: '반송', some: '주의', ok: '도착' }[s.v]} ${s.n}, ${WORD[s.v]}. 이 서비스 링크를 메시지에 넣어 보기`);
     m.style.animationDelay = .3 + i * .16 + 's'; w.append(icon({ s }), m); const n = el('span', s.n, 'ln ' + s.v); n.style.animationDelay = m.style.animationDelay; b.append(w, n);
     b.onclick = () => { if ($('textarea').value !== sample && $('textarea').value.trim()) { location.href = page(id); return; }   // 넣어 둔 글이 있으면 지우지 않고 그 서비스 화면으로 간다
-      sample = $('textarea').value = `이거 받아 봐 https://${s.h[0]}/abc123`; go(); $('#f').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); }; return b; }));
+      sample = $('textarea').value = `이거 받아 봐 https://${s.h[0]}`; go(); $('#f').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); }; return b; }));
   const h = $('.sc .res'); h.style.animation = 'none'; h.offsetWidth; h.style.animation = still ? 'none' : `show .3s ${.4 + q.c.length * .16}s both`;   // 마지막 소인이 찍힌 뒤에 결과를 말한다
-  now_ = q; if (seen) { seen.unobserve($('.map')); seen.observe($('.map')); } else flock(q);
+  now_ = q; if (seen) { seen.unobserve($('.sc .map')); seen.observe($('.sc .map')); } else flock(q);
 }
 /* 가까운 도시는 하나만 써서 점과 이름이 겹치지 않게 하고, 열린 도시와 안 열린 도시를 되도록 가른다. 돌아온 편지는 한국 아래 바다에 서비스별로 모은다 */
 function flock(q) {
@@ -299,10 +362,10 @@ if (D.page.k === 'home') {
   T.onfocus = () => { if (T.value === sample) T.select(); };
   T.oninput = typed;
   $('#edit').onclick = () => { edit(true); main_(true); T.focus(); };
-  $('form .two').lastElementChild.onclick = async (e) => { const b = e.currentTarget, a = b.dataset.act; if (!a) return; e.preventDefault(); if (a === 'fix') $('#pa').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); else try { await navigator.clipboard.writeText(T.value); b.textContent = '복사했어요'; } catch { edit(true); T.select(); say('글을 골라 뒀어요', '길게 눌러 복사해 주세요'); } };
-  $('form').onsubmit = (e) => { e.preventDefault(); go(); $('#st').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' }); };
-  $('#paste').onclick = async () => { try { T.value = await navigator.clipboard.readText(); go(); } catch { edit(true); main_(true); T.focus(); T.select(); say('붙여넣기를 직접 해 주세요', '브라우저가 복사한 글을 읽지 못하게 했어요'); } };
-  $('#cal').onclick = calendar; box(); go();
+  $('form .two').lastElementChild.onclick = async (e) => { const b = e.currentTarget, a = b.dataset.act; if (!a) return; e.preventDefault(); if (a === 'live') live(); else if (a === 'fix') $('#pa').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); else try { await navigator.clipboard.writeText(T.value); b.textContent = '복사했어요'; } catch { edit(true); T.select(); say('글을 골라 뒀어요', '길게 눌러 복사해 주세요'); } };
+  $('form').onsubmit = (e) => { e.preventDefault(); go(true); };
+  $('#paste').onclick = async () => { try { T.value = await navigator.clipboard.readText(); go(true); } catch { edit(true); main_(true); T.focus(); T.select(); say('붙여넣기를 직접 해 주세요', '브라우저가 복사한 글을 읽지 못하게 했어요'); } };
+  $('#cal').onclick = calendar; box(); go(!!given);
   scene(D.qs[0]); $('#nq').onclick = () => { qi = (qi + 1) % D.qs.length; scene(D.qs[qi]); };
 } else {
   const s = by(D.page.ids[0]); if (s && s.p.length) post(s);
